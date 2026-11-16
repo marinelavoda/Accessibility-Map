@@ -5,6 +5,7 @@
 
 import { redirect } from "next/navigation";
 import { LEVELS, type Level } from "@/lib/scoring";
+import { getT } from "@/server/lang";
 import { requireRole } from "@/server/require-role";
 import type { Correction } from "@/server/approval-plan";
 import { ApprovalError, approveSubmission, markOpened, nextPendingSubmissionId, rejectSubmission } from "@/server/review";
@@ -19,22 +20,23 @@ export async function openSubmission(submissionId: string) {
 
 export async function approve(_previous: DecisionState, form: FormData): Promise<DecisionState> {
   const reviewer = await requireRole("reviewer");
+  const t = await getT();
   const submissionId = String(form.get("submissionId"));
   const level = form.get("level");
-  if (!LEVELS.includes(level as Level)) return { error: "Choose the level to publish." };
+  if (!LEVELS.includes(level as Level)) return { error: t("Choose the level to publish.") };
 
   let corrections: Record<string, Correction>;
   try {
     corrections = JSON.parse(String(form.get("corrections") ?? "{}"));
   } catch {
-    return { error: "The answers couldn't be read. Reload the page and try again." };
+    return { error: t("The answers couldn't be read. Reload the page and try again.") };
   }
 
   let published: boolean;
   try {
     ({ published } = await approveSubmission(reviewer, submissionId, corrections, level as Level));
   } catch (error) {
-    if (error instanceof ApprovalError) return { error: error.message };
+    if (error instanceof ApprovalError) return { error: t(error.message) };
     throw error;
   }
   await goToNext(submissionId, published ? "published" : "approved");
@@ -43,11 +45,12 @@ export async function approve(_previous: DecisionState, form: FormData): Promise
 
 export async function reject(_previous: DecisionState, form: FormData): Promise<DecisionState> {
   const reviewer = await requireRole("reviewer");
+  const t = await getT();
   const submissionId = String(form.get("submissionId"));
   try {
     await rejectSubmission(reviewer, submissionId, String(form.get("reason") ?? ""));
   } catch (error) {
-    if (error instanceof ApprovalError) return { error: error.message };
+    if (error instanceof ApprovalError) return { error: t(error.message) };
     throw error;
   }
   await goToNext(submissionId, "rejected");

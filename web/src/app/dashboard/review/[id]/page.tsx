@@ -4,10 +4,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatTimeAgo, isWithinMinutes } from "@/lib/format";
 import { LEVEL_LABELS, type AnswerMap, type Suggestion } from "@/lib/scoring";
+import { getT } from "@/server/lang";
 import { requireRole } from "@/server/require-role";
 import { loadSubmission } from "@/server/review";
 import { ReviewForm, type ReviewCriterion } from "./review-form";
 
+// Keys into the translation dictionary (src/lib/i18n.ts).
 const DONE_MESSAGE = {
   published: "Approved and published on the map.",
   approved: "Approved. The answers are saved, but the place stays “Not yet rated” until the publishing rule is met.",
@@ -21,6 +23,7 @@ const OPENED_WARNING_MINUTES = 60;
 // and Approve / Reject. Read-only once the submission has been decided.
 export default async function SubmissionPage({ params, searchParams }: PageProps<"/dashboard/review/[id]">) {
   const reviewer = await requireRole("reviewer");
+  const t = await getT();
   const { id } = await params;
   const { done } = await searchParams;
   const data = await loadSubmission(id);
@@ -30,7 +33,7 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
   const pending = submission.status === "pending";
 
   // --- Shape the data for the form ---
-  const label = (t: { en: string }) => t.en;
+  const label = t.pick;
   const currentByCode = new Map(current?.results.map((r) => [r.criterionCode, r]));
   const criteria: ReviewCriterion[] = submitted.map((result) => {
     const c = questionnaire.find((q) => q.code === result.criterionCode)!;
@@ -97,14 +100,16 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href="/dashboard/review" className="underline">
-          Review queue
+          {t("Review queue")}
         </Link>
       </nav>
 
       {typeof done === "string" && done in DONE_MESSAGE && (
         <Alert role="status">
-          <AlertTitle>Previous submission: done</AlertTitle>
-          <AlertDescription>{DONE_MESSAGE[done as keyof typeof DONE_MESSAGE]} This is the next one in the queue.</AlertDescription>
+          <AlertTitle>{t("Previous submission: done")}</AlertTitle>
+          <AlertDescription>
+            {t(DONE_MESSAGE[done as keyof typeof DONE_MESSAGE])} {t("This is the next one in the queue.")}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -117,25 +122,26 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
         </p>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant={submission.kind === "update" ? "secondary" : "default"}>
-            {submission.kind === "update" ? "Update" : "First assessment"}
+            {submission.kind === "update" ? t("Update") : t("First assessment")}
           </Badge>
-          <span>
-            by {data.submittedBy} on {formatDate(submission.submittedAt)}
-          </span>
+          <span>{t("by {name} on {date}", { name: data.submittedBy, date: formatDate(submission.submittedAt, t.lang) })}</span>
           <span className="text-muted-foreground">
-            · On the map now: {place.publishedLevel ? LEVEL_LABELS[place.publishedLevel] : "Not yet rated"}
+            · {t("On the map now: {level}", { level: place.publishedLevel ? t(LEVEL_LABELS[place.publishedLevel]) : t("Not yet rated") })}
           </span>
           <Link href={`/dashboard/history?place=${place.id}`} className="underline">
-            History
+            {t("History")}
           </Link>
         </div>
       </div>
 
       {openedByOther && (
         <Alert>
-          <AlertTitle>Another reviewer has this open</AlertTitle>
+          <AlertTitle>{t("Another reviewer has this open")}</AlertTitle>
           <AlertDescription>
-            Opened by {data.openedByName} {formatTimeAgo(submission.reviewingSince!)}. Check with them before you decide.
+            {t("Opened by {name} {ago}. Check with them before you decide.", {
+              name: data.openedByName ?? "",
+              ago: formatTimeAgo(submission.reviewingSince!, t.lang),
+            })}
           </AlertDescription>
         </Alert>
       )}
@@ -143,10 +149,14 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
       {!pending && (
         <Alert variant={submission.status === "rejected" ? "destructive" : "default"}>
           <AlertTitle>
-            {submission.status === "approved" ? "Approved" : "Rejected"} by {data.decidedByName} on {formatDate(submission.reviewedAt)}
-            {submission.editedByReviewer ? " (with corrections)" : ""}
+            {t("{status} by {name} on {date}", {
+              status: submission.status === "approved" ? t("Approved") : t("Rejected"),
+              name: data.decidedByName ?? "",
+              date: formatDate(submission.reviewedAt, t.lang),
+            })}
+            {submission.editedByReviewer ? t(" (with corrections)") : ""}
           </AlertTitle>
-          {submission.rejectionReason && <AlertDescription>Reason: {submission.rejectionReason}</AlertDescription>}
+          {submission.rejectionReason && <AlertDescription>{t("Reason: {reason}", { reason: submission.rejectionReason })}</AlertDescription>}
         </Alert>
       )}
 

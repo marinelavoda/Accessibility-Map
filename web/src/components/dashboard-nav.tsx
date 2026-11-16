@@ -14,6 +14,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { useT } from "./lang-provider";
 
 const LINKS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, adminOnly: false },
@@ -26,6 +27,7 @@ const LINKS = [
 
 export function DashboardNav({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
+  const t = useT();
   return (
     <SidebarGroup>
       <SidebarGroupContent>
@@ -39,7 +41,7 @@ export function DashboardNav({ isAdmin }: { isAdmin: boolean }) {
                   render={<Link href={link.href} aria-current={isActive ? "page" : undefined} />}
                 >
                   <link.icon aria-hidden />
-                  <span>{link.label}</span>
+                  <span>{t(link.label)}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             );

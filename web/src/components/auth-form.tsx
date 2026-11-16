@@ -13,10 +13,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { useT } from "./lang-provider";
+import { LangToggle } from "./lang-toggle";
 
 type Mode = "sign-in" | "sign-up";
 
 export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +39,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
     setBusy(false);
 
     if (error) {
-      setError(error.message ?? "Something went wrong. Please try again.");
+      setError(error.message ?? t("Something went wrong. Please try again."));
       return;
     }
     router.push("/dashboard");
@@ -53,23 +56,26 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle className="text-xl">{isSignUp ? "Create an account" : "Sign in"}</CardTitle>
-        <CardDescription>Harta Accesibilității — staff dashboard</CardDescription>
+        <div className="flex items-start justify-between gap-2">
+          <CardTitle className="text-xl">{isSignUp ? t("Create an account") : t("Sign in")}</CardTitle>
+          <LangToggle className="flex gap-1" />
+        </div>
+        <CardDescription>{t("Harta Accesibilității — staff dashboard")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={onSubmit} className="space-y-4">
           {isSignUp && (
             <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">{t("Name")}</Label>
               <Input id="name" name="name" autoComplete="name" required />
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("Email")}</Label>
             <Input id="email" name="email" type="email" autoComplete="email" required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("Password")}</Label>
             <Input
               id="password"
               name="password"
@@ -81,7 +87,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
             />
             {isSignUp && (
               <p id="password-hint" className="text-sm text-muted-foreground">
-                At least 10 characters.
+                {t("At least 10 characters.")}
               </p>
             )}
           </div>
@@ -93,24 +99,24 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
           )}
 
           <Button type="submit" className="w-full" disabled={busy}>
-            {isSignUp ? "Create account" : "Sign in"}
+            {isSignUp ? t("Create account") : t("Sign in")}
           </Button>
         </form>
 
         {googleEnabled && (
           <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={signInWithGoogle}>
-            Continue with Google
+            {t("Continue with Google")}
           </Button>
         )}
 
         <p className="text-center text-sm text-muted-foreground">
           {isSignUp ? (
             <>
-              Already have an account? <Link href="/sign-in" className="underline">Sign in</Link>
+              {t("Already have an account?")} <Link href="/sign-in" className="underline">{t("Sign in")}</Link>
             </>
           ) : (
             <>
-              No account yet? <Link href="/sign-up" className="underline">Create one</Link>
+              {t("No account yet?")} <Link href="/sign-up" className="underline">{t("Create one")}</Link>
             </>
           )}
         </p>

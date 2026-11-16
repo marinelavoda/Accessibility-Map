@@ -5,8 +5,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatDate } from "@/lib/format";
 import { LEVEL_LABELS } from "@/lib/scoring";
 import { listRecentDecisions, listReviewQueue } from "@/server/dashboard";
+import { getT } from "@/server/lang";
 import { requireRole } from "@/server/require-role";
 
+// Keys into the translation dictionary (src/lib/i18n.ts).
 const DONE_MESSAGE: Record<string, string> = {
   published: "Approved and published on the map.",
   approved: "Approved. The place stays “Not yet rated” until the publishing rule is met.",
@@ -15,6 +17,7 @@ const DONE_MESSAGE: Record<string, string> = {
 
 export default async function ReviewQueuePage({ searchParams }: PageProps<"/dashboard/review">) {
   await requireRole("reviewer");
+  const t = await getT();
   const { done } = await searchParams;
   const [queue, recent] = await Promise.all([listReviewQueue(), listRecentDecisions()]);
 
@@ -22,26 +25,28 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/dash
     <div className="space-y-6">
       {typeof done === "string" && DONE_MESSAGE[done] && (
         <Alert role="status">
-          <AlertDescription>{DONE_MESSAGE[done]} The queue is empty now.</AlertDescription>
+          <AlertDescription>
+            {t(DONE_MESSAGE[done])} {t("The queue is empty now.")}
+          </AlertDescription>
         </Alert>
       )}
 
       <div>
-        <h1 className="text-2xl font-semibold">Review queue</h1>
+        <h1 className="text-2xl font-semibold">{t("Review queue")}</h1>
         <p className="text-muted-foreground">
-          {queue.length} submission{queue.length === 1 ? "" : "s"} waiting, oldest first.
+          {t("{submissions} waiting, oldest first.", { submissions: t.n(queue.length, "submission") })}
         </p>
       </div>
       <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Place</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Suggested level</TableHead>
-              <TableHead>Submitted by</TableHead>
-              <TableHead>Submitted</TableHead>
-              <TableHead>Opened by</TableHead>
+              <TableHead>{t("Place")}</TableHead>
+              <TableHead>{t("Type")}</TableHead>
+              <TableHead>{t("Suggested level")}</TableHead>
+              <TableHead>{t("Submitted by")}</TableHead>
+              <TableHead>{t("Submitted")}</TableHead>
+              <TableHead>{t("Opened by")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -55,19 +60,19 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/dash
                 </TableCell>
                 <TableCell>
                   <Badge variant={s.kind === "update" ? "secondary" : "default"}>
-                    {s.kind === "update" ? "Update" : "First assessment"}
+                    {s.kind === "update" ? t("Update") : t("First assessment")}
                   </Badge>
                 </TableCell>
-                <TableCell>{s.suggestedLevel ? LEVEL_LABELS[s.suggestedLevel] : "—"}</TableCell>
+                <TableCell>{s.suggestedLevel ? t(LEVEL_LABELS[s.suggestedLevel]) : "—"}</TableCell>
                 <TableCell>{s.submittedBy}</TableCell>
-                <TableCell>{formatDate(s.submittedAt)}</TableCell>
-                <TableCell>{s.openedBy ? `${s.openedBy}, ${formatDate(s.openedSince)}` : "—"}</TableCell>
+                <TableCell>{formatDate(s.submittedAt, t.lang)}</TableCell>
+                <TableCell>{s.openedBy ? `${s.openedBy}, ${formatDate(s.openedSince, t.lang)}` : "—"}</TableCell>
               </TableRow>
             ))}
             {queue.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} className="text-center text-muted-foreground">
-                  Nothing to review.
+                  {t("Nothing to review.")}
                 </TableCell>
               </TableRow>
             )}
@@ -78,7 +83,7 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/dash
       {recent.length > 0 && (
         <section aria-labelledby="recent-heading" className="space-y-2">
           <h2 id="recent-heading" className="text-lg font-semibold">
-            Recently decided
+            {t("Recently decided")}
           </h2>
           <ul className="divide-y rounded-lg border text-sm">
             {recent.map((s) => (
@@ -87,10 +92,10 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/dash
                   {s.placeName}
                 </Link>
                 <Badge variant={s.status === "rejected" ? "destructive" : "outline"}>
-                  {s.status === "approved" ? "Approved" : "Rejected"}
+                  {s.status === "approved" ? t("Approved") : t("Rejected")}
                 </Badge>
                 <span className="text-muted-foreground">
-                  by {s.decidedBy} on {formatDate(s.reviewedAt)}
+                  {t("by {name} on {date}", { name: s.decidedBy ?? "", date: formatDate(s.reviewedAt, t.lang) })}
                 </span>
               </li>
             ))}

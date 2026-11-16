@@ -4,6 +4,8 @@
 // the notes. Used by the review page (correcting a submission) and by the "Edit accessibility"
 // page (admins correcting what's published), so both ask the questions the same way.
 
+import { useT } from "./lang-provider";
+
 export type CriterionOption = { code: string; label: string };
 
 export type CriterionQuestions = {
@@ -29,9 +31,10 @@ export function CriterionFields({
   /** Shows a small label next to one main option, e.g. "(submitted)" or "(published)". */
   mark?: { code: string; label: string };
 }) {
+  const t = useT();
   return (
     <>
-      <div role="radiogroup" aria-label={`${c.name}: main answer`} className="space-y-1">
+      <div role="radiogroup" aria-label={t("{name}: main answer", { name: c.name })} className="space-y-1">
         {c.mainOptions.map((o) => (
           <label key={o.code} className="flex items-center gap-2 text-sm">
             <input
@@ -67,7 +70,7 @@ export function CriterionFields({
       )}
       {c.hasNotes && (
         <label className="grid gap-1 text-sm">
-          <span className="text-muted-foreground">Notes</span>
+          <span className="text-muted-foreground">{t("Notes")}</span>
           <textarea
             value={value.notes}
             onChange={(e) => onChange({ notes: e.target.value })}

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CriterionFields, type CriterionOption, type CriterionQuestions, type CriterionValue } from "@/components/criterion-fields";
+import { useT } from "@/components/lang-provider";
 import {
   LEVEL_LABELS,
   LEVELS,
@@ -51,6 +52,7 @@ export function ReviewForm({
   storedSuggestion: Suggestion | null;
   canDecide: boolean;
 }) {
+  const t = useT();
   const [answers, setAnswers] = useState<Record<string, Answers>>(() =>
     Object.fromEntries(criteria.map((c) => [c.code, c.submitted])),
   );
@@ -77,6 +79,7 @@ export function ReviewForm({
   const anyCorrected = criteria.some(corrected);
   const update = (code: string, change: Partial<Answers>) =>
     setAnswers((all) => ({ ...all, [code]: { ...all[code], ...change } }));
+  const ruleLabel = (code: string) => t(SUGGESTION_LABELS[code] ?? code);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -87,40 +90,40 @@ export function ReviewForm({
             <CardHeader>
               <CardTitle className="flex flex-wrap items-center gap-2">
                 {c.name}
-                {c.mandatory && <Badge variant="outline">Mandatory</Badge>}
-                {corrected(c) && <Badge variant="secondary">Corrected</Badge>}
+                {c.mandatory && <Badge variant="outline">{t("Mandatory")}</Badge>}
+                {corrected(c) && <Badge variant="secondary">{t("Corrected")}</Badge>}
               </CardTitle>
             </CardHeader>
             <CardContent className={canDecide ? "grid gap-4 md:grid-cols-2" : ""}>
               <fieldset disabled={!canDecide} className="space-y-3">
-                <legend className="mb-2 text-sm font-medium">{canDecide ? "Submitted (you can correct it)" : "Saved answers"}</legend>
+                <legend className="mb-2 text-sm font-medium">{canDecide ? t("Submitted (you can correct it)") : t("Saved answers")}</legend>
                 <CriterionFields
                   criterion={c}
                   value={answers[c.code]}
                   onChange={(change) => update(c.code, change)}
-                  mark={corrected(c) ? { code: c.submitted.main, label: "(submitted)" } : undefined}
+                  mark={corrected(c) ? { code: c.submitted.main, label: t("(submitted)") } : undefined}
                 />
                 <p className="text-sm text-muted-foreground">
                   {c.photoCount === 0
-                    ? "No photos."
-                    : `${c.photoCount} photo${c.photoCount === 1 ? "" : "s"} — viewing photos comes with photo storage (R2).`}
+                    ? t("No photos.")
+                    : t("{photos} — viewing photos comes with photo storage (R2).", { photos: t.n(c.photoCount, "photo") })}
                 </p>
               </fieldset>
 
               {/* Only while deciding: once approved, this assessment IS what's published. */}
               {canDecide && (
               <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
-                <div className="font-medium">Published now</div>
+                <div className="font-medium">{t("Published now")}</div>
                 {c.current ? (
                   <>
-                    <div>{c.current.main ? optionLabel(c.mainOptions, c.current.main) : `Level only: ${c.current.level}`}</div>
+                    <div>{c.current.main ? optionLabel(c.mainOptions, c.current.main) : t("Level only: {level}", { level: c.current.level })}</div>
                     {c.current.details.length > 0 && c.details && (
                       <div className="text-muted-foreground">{c.current.details.map((d) => optionLabel(c.details!.options, d)).join(", ")}</div>
                     )}
                     {c.current.notes && <div className="text-muted-foreground italic">“{c.current.notes}”</div>}
                   </>
                 ) : (
-                  <div className="text-muted-foreground">Not assessed yet.</div>
+                  <div className="text-muted-foreground">{t("Not assessed yet.")}</div>
                 )}
               </div>
               )}
@@ -130,8 +133,9 @@ export function ReviewForm({
 
         {Object.keys(unchanged).length > 0 && (
           <p className="text-sm text-muted-foreground">
-            Kept from the current assessment on approval (not part of this submission): {Object.keys(unchanged).length} other
-            criteria.
+            {t("Kept from the current assessment on approval (not part of this submission): {n} other criteria.", {
+              n: Object.keys(unchanged).length,
+            })}
           </p>
         )}
       </div>
@@ -140,23 +144,23 @@ export function ReviewForm({
       <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
         <Card>
           <CardHeader>
-            <CardDescription>Suggested level (rules)</CardDescription>
+            <CardDescription>{t("Suggested level (rules)")}</CardDescription>
             <CardTitle className="text-xl" aria-live="polite">
-              {LEVEL_LABELS[live.level]}
+              {t(LEVEL_LABELS[live.level])}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            {live.reasons.length > 0 && <p>Because: {live.reasons.map((r) => SUGGESTION_LABELS[r] ?? r).join("; ")}.</p>}
+            {live.reasons.length > 0 && <p>{t("Because: {reasons}.", { reasons: live.reasons.map(ruleLabel).join("; ") })}</p>}
             {live.notes.length > 0 && (
               <ul className="list-disc space-y-1 pl-5">
                 {live.notes.map((n) => (
-                  <li key={n}>{SUGGESTION_LABELS[n] ?? n}</li>
+                  <li key={n}>{ruleLabel(n)}</li>
                 ))}
               </ul>
             )}
             {storedSuggestion && anyCorrected && storedSuggestion.level !== live.level && (
               <p className="text-muted-foreground">
-                Before your corrections: {LEVEL_LABELS[storedSuggestion.level]}.
+                {t("Before your corrections: {level}.", { level: t(LEVEL_LABELS[storedSuggestion.level]) })}
               </p>
             )}
           </CardContent>
@@ -166,15 +170,15 @@ export function ReviewForm({
           <>
             <Card>
               <CardHeader>
-                <CardTitle>Approve</CardTitle>
-                <CardDescription>You have the final say on the level.</CardDescription>
+                <CardTitle>{t("Approve")}</CardTitle>
+                <CardDescription>{t("You have the final say on the level.")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <form action={approveAction} className="space-y-3">
                   <input type="hidden" name="submissionId" value={submissionId} />
                   <input type="hidden" name="corrections" value={JSON.stringify(answers)} />
                   <label className="grid gap-1 text-sm">
-                    Level
+                    {t("Level")}
                     <select
                       name="level"
                       value={level}
@@ -183,20 +187,20 @@ export function ReviewForm({
                     >
                       {LEVELS.map((l) => (
                         <option key={l} value={l}>
-                          {LEVEL_LABELS[l]}
-                          {l === live.level ? " (suggested)" : ""}
+                          {t(LEVEL_LABELS[l])}
+                          {l === live.level ? t(" (suggested)") : ""}
                         </option>
                       ))}
                     </select>
                   </label>
-                  {anyCorrected && <p className="text-sm text-muted-foreground">Your corrections are saved with the approval.</p>}
+                  {anyCorrected && <p className="text-sm text-muted-foreground">{t("Your corrections are saved with the approval.")}</p>}
                   {approveState?.error && (
                     <Alert variant="destructive" role="alert">
                       <AlertDescription>{approveState.error}</AlertDescription>
                     </Alert>
                   )}
                   <Button type="submit" className="w-full" disabled={approving || rejecting}>
-                    {approving ? "Approving…" : "Approve"}
+                    {approving ? t("Approving…") : t("Approve")}
                   </Button>
                 </form>
               </CardContent>
@@ -204,14 +208,14 @@ export function ReviewForm({
 
             <Card>
               <CardHeader>
-                <CardTitle>Reject</CardTitle>
-                <CardDescription>Nothing is published. The reason is saved for the contributor.</CardDescription>
+                <CardTitle>{t("Reject")}</CardTitle>
+                <CardDescription>{t("Nothing is published. The reason is saved for the contributor.")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <form action={rejectAction} className="space-y-3">
                   <input type="hidden" name="submissionId" value={submissionId} />
                   <label className="grid gap-1 text-sm">
-                    Reason (required)
+                    {t("Reason (required)")}
                     <textarea
                       name="reason"
                       required
@@ -222,12 +226,12 @@ export function ReviewForm({
                   </label>
                   {rejectState?.error && (
                     <Alert variant="destructive" role="alert">
-                      <AlertTitle>Not rejected</AlertTitle>
+                      <AlertTitle>{t("Not rejected")}</AlertTitle>
                       <AlertDescription>{rejectState.error}</AlertDescription>
                     </Alert>
                   )}
                   <Button type="submit" variant="outline" className="w-full" disabled={approving || rejecting}>
-                    {rejecting ? "Rejecting…" : "Reject"}
+                    {rejecting ? t("Rejecting…") : t("Reject")}
                   </Button>
                 </form>
               </CardContent>
