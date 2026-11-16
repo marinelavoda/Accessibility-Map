@@ -7,6 +7,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { parsePlaceInput } from "@/lib/place-input";
+import { getT } from "@/server/lang";
 import { searchAddress, type AddressCandidate } from "@/server/nominatim";
 import {
   PlaceError,
@@ -30,24 +31,30 @@ export type PlaceFormState = {
 /** "Find" button: looks up an address or place name in Chișinău. */
 export async function lookupAddress(query: string): Promise<{ candidates: AddressCandidate[] } | { error: string }> {
   await requireRole("admin");
+  const t = await getT();
   const q = query.trim();
-  if (q.length < 3) return { error: "Type at least 3 characters." };
-  if (q.length > 200) return { error: "That's too long to search for." };
+  if (q.length < 3) return { error: t("Type at least 3 characters.") };
+  if (q.length > 200) return { error: t("That's too long to search for.") };
   try {
     const candidates = await searchAddress(q);
-    return candidates.length > 0 ? { candidates } : { error: "Nothing found in Chișinău. Try the street and number only." };
+    return candidates.length > 0 ? { candidates } : { error: t("Nothing found in Chișinău. Try the street and number only.") };
   } catch (error) {
     console.error("Address lookup failed", error);
-    return { error: "The address search isn't answering right now. You can type the location by hand." };
+    return { error: t("The address search isn't answering right now. You can type the location by hand.") };
   }
 }
 
 /** "Add place" and "Save changes". With a placeId it edits that place, otherwise it adds one. */
 export async function savePlace(_previous: PlaceFormState, form: FormData): Promise<PlaceFormState> {
   const admin = await requireRole("admin");
+  const t = await getT();
   const categoryIds = (await listCategories()).map((c) => c.id);
   const parsed = parsePlaceInput(Object.fromEntries(form), categoryIds);
-  if (!parsed.ok) return { error: "Check the highlighted fields.", fieldErrors: parsed.errors };
+  if (!parsed.ok) {
+    // The messages in place-input.ts are English; translate each one here.
+    const fieldErrors = Object.fromEntries(Object.entries(parsed.errors).map(([field, message]) => [field, t(message)]));
+    return { error: t("Check the highlighted fields."), fieldErrors };
+  }
   const input = parsed.value;
 
   const placeId = form.get("placeId");
@@ -66,7 +73,7 @@ export async function savePlace(_previous: PlaceFormState, form: FormData): Prom
       savedId = await createPlace(admin, input);
     }
   } catch (error) {
-    if (error instanceof PlaceError) return { error: error.message };
+    if (error instanceof PlaceError) return { error: t(error.message) };
     throw error;
   }
 
@@ -92,11 +99,12 @@ export async function changePlaceStatus(form: FormData) {
 
 export async function removePlace(_previous: PlaceFormState, form: FormData): Promise<PlaceFormState> {
   const admin = await requireRole("admin");
+  const t = await getT();
   const placeId = String(form.get("placeId"));
   try {
     await deletePlace(admin, placeId);
   } catch (error) {
-    if (error instanceof PlaceError) return { error: error.message };
+    if (error instanceof PlaceError) return { error: t(error.message) };
     throw error;
   }
   revalidatePath("/dashboard/places");

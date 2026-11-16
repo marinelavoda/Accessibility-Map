@@ -4,11 +4,15 @@
 // and screen readers out of the box. useActionState shows the server's reply.
 
 import { useActionState } from "react";
+import { useT } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/server/roles";
 import { setUserRole, type RoleFormState } from "./actions";
 
+const ROLES: Role[] = ["user", "reviewer", "admin"];
+
 export function RoleForm({ userId, userName, role }: { userId: string; userName: string; role: Role }) {
+  const t = useT();
   const [state, action, pending] = useActionState<RoleFormState, FormData>(setUserRole, null);
 
   return (
@@ -20,15 +24,17 @@ export function RoleForm({ userId, userName, role }: { userId: string; userName:
         <select
           name="role"
           defaultValue={role}
-          aria-label={`Role for ${userName}`}
+          aria-label={t("Role for {name}", { name: userName })}
           className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
         >
-          <option value="user">user</option>
-          <option value="reviewer">reviewer</option>
-          <option value="admin">admin</option>
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {t(r)}
+            </option>
+          ))}
         </select>
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
-          Save
+          {t("Save")}
         </Button>
       </form>
       <span role="status" className={state?.ok === false ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>

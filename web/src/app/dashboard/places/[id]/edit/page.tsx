@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getT } from "@/server/lang";
 import { getPlaceDetails, listCategories } from "@/server/places-admin";
 import { requireRole } from "@/server/require-role";
 import { PlaceForm } from "../../place-form";
@@ -8,6 +9,7 @@ import { PlaceForm } from "../../place-form";
 // it only changes through an approved assessment (hard rule 3).
 export default async function EditPlacePage({ params }: PageProps<"/dashboard/places/[id]/edit">) {
   await requireRole("admin");
+  const t = await getT();
   const { id } = await params;
   const [details, categories] = await Promise.all([getPlaceDetails(id), listCategories()]);
   if (!details) notFound();
@@ -17,16 +19,16 @@ export default async function EditPlacePage({ params }: PageProps<"/dashboard/pl
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href="/dashboard/places" className="underline">
-          Places
+          {t("Places")}
         </Link>
         {" / "}
         <Link href={`/dashboard/places/${place.id}`} className="underline">
           {place.name}
         </Link>
       </nav>
-      <h1 className="text-2xl font-semibold">Edit place</h1>
+      <h1 className="text-2xl font-semibold">{t("Edit place")}</h1>
       <PlaceForm
-        categories={categories.map((c) => ({ id: c.id, name: c.name.en }))}
+        categories={categories.map((c) => ({ id: c.id, name: t.pick(c.name) }))}
         initial={{
           name: place.name,
           otherNames: (place.otherNames ?? []).join("\n"),

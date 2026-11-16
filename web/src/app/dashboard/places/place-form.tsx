@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState, useTransition } from "react";
+import { useT } from "@/components/lang-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ type Props = {
 };
 
 export function PlaceForm({ categories, initial, edit }: Props) {
+  const t = useT();
   const [state, action, saving] = useActionState<PlaceFormState, FormData>(savePlace, null);
   const [values, setValues] = useState(initial);
   const set = (field: keyof PlaceFormValues) => (e: { target: { value: string } }) =>
@@ -78,27 +80,26 @@ export function PlaceForm({ categories, initial, edit }: Props) {
         }}
         className="space-y-2 rounded-lg border p-4"
       >
-        <Label htmlFor="lookup">Find the location</Label>
+        <Label htmlFor="lookup">{t("Find the location")}</Label>
         <p className="text-sm text-muted-foreground">
-          Search OpenStreetMap for an address or place name in Chișinău, then pick the right result. It fills in the
-          location and address below.
+          {t("Search OpenStreetMap for an address or place name in Chișinău, then pick the right result. It fills in the location and address below.")}
         </p>
         <div className="flex gap-2">
           <Input
             id="lookup"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. Ștefan cel Mare 83"
+            placeholder={t("e.g. Ștefan cel Mare 83")}
           />
           <Button type="submit" variant="outline" disabled={searching}>
-            {searching ? "Searching…" : "Find"}
+            {searching ? t("Searching…") : t("Find")}
           </Button>
         </div>
         <p role="status" className="text-sm text-destructive">
           {lookupError}
         </p>
         {candidates.length > 0 && (
-          <ul className="divide-y rounded-lg border text-sm" aria-label="Search results">
+          <ul className="divide-y rounded-lg border text-sm" aria-label={t("Search results")}>
             {candidates.map((c) => (
               <li key={`${c.lat},${c.lng},${c.label}`}>
                 <button type="button" onClick={() => choose(c)} className="w-full px-3 py-2 text-left hover:bg-muted">
@@ -131,20 +132,19 @@ export function PlaceForm({ categories, initial, edit }: Props) {
         {edit?.fromOsm && (
           <Alert>
             <AlertDescription>
-              This place comes from OpenStreetMap. If its name or location is wrong there too, consider fixing it on
-              openstreetmap.org as well, so everyone&apos;s maps get the correction.
+              {t("This place comes from OpenStreetMap. If its name or location is wrong there too, consider fixing it on openstreetmap.org as well, so everyone's maps get the correction.")}
             </AlertDescription>
           </Alert>
         )}
 
-        <Field label="Name" id="name" error={fieldError("name")}>
+        <Field label={t("Name")} id="name" error={fieldError("name")}>
           <Input id="name" name="name" value={values.name} onChange={set("name")} required aria-invalid={!!fieldError("name")} />
         </Field>
 
         <Field
-          label="Other names (optional)"
+          label={t("Other names (optional)")}
           id="otherNames"
-          hint="One per line: old names, names in Russian, what people call it. Search finds these too."
+          hint={t("One per line: old names, names in Russian, what people call it. Search finds these too.")}
           error={fieldError("otherNames")}
         >
           <textarea
@@ -158,7 +158,7 @@ export function PlaceForm({ categories, initial, edit }: Props) {
           />
         </Field>
 
-        <Field label="Category" id="categoryId" error={fieldError("categoryId")}>
+        <Field label={t("Category")} id="categoryId" error={fieldError("categoryId")}>
           <select
             id="categoryId"
             name="categoryId"
@@ -169,7 +169,7 @@ export function PlaceForm({ categories, initial, edit }: Props) {
             className="h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm"
           >
             <option value="" disabled>
-              Choose a category
+              {t("Choose a category")}
             </option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -180,14 +180,14 @@ export function PlaceForm({ categories, initial, edit }: Props) {
         </Field>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Location</legend>
+          <legend className="text-sm font-medium">{t("Location")}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor="lat">Latitude</Label>
+              <Label htmlFor="lat">{t("Latitude")}</Label>
               <Input id="lat" name="lat" value={values.lat} onChange={set("lat")} inputMode="decimal" placeholder="47.0262" required aria-invalid={!!fieldError("location")} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="lng">Longitude</Label>
+              <Label htmlFor="lng">{t("Longitude")}</Label>
               <Input id="lng" name="lng" value={values.lng} onChange={set("lng")} inputMode="decimal" placeholder="28.8355" required aria-invalid={!!fieldError("location")} />
             </div>
           </div>
@@ -199,20 +199,20 @@ export function PlaceForm({ categories, initial, edit }: Props) {
               rel="noreferrer"
               className="text-sm underline"
             >
-              Check this location on OpenStreetMap (opens in a new tab)
+              {t("Check this location on OpenStreetMap (opens in a new tab)")}
             </a>
           )}
         </fieldset>
 
-        <Field label="Address (optional)" id="address" error={fieldError("address")}>
+        <Field label={t("Address (optional)")} id="address" error={fieldError("address")}>
           <Input id="address" name="address" value={values.address} onChange={set("address")} placeholder="bd. Ștefan cel Mare și Sfânt 83" aria-invalid={!!fieldError("address")} />
         </Field>
 
         {state?.nearby && (
           <Alert>
-            <AlertTitle>Is it one of these?</AlertTitle>
+            <AlertTitle>{t("Is it one of these?")}</AlertTitle>
             <AlertDescription className="space-y-2">
-              <p>These places are already within about 100 m. If yours is one of them, open it instead of adding it again.</p>
+              <p>{t("These places are already within about 100 m. If yours is one of them, open it instead of adding it again.")}</p>
               <ul className="list-disc pl-5">
                 {state.nearby.map((p) => (
                   <li key={p.id}>
@@ -226,7 +226,7 @@ export function PlaceForm({ categories, initial, edit }: Props) {
               </ul>
               <label className="flex items-center gap-2">
                 <input type="checkbox" name="confirmNotNearby" value="yes" required />
-                It&apos;s a different place. Add it.
+                {t("It's a different place. Add it.")}
               </label>
             </AlertDescription>
           </Alert>
@@ -240,10 +240,10 @@ export function PlaceForm({ categories, initial, edit }: Props) {
 
         <div className="flex gap-2">
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : edit ? "Save changes" : "Add place"}
+            {saving ? t("Saving…") : edit ? t("Save changes") : t("Add place")}
           </Button>
           <Button nativeButton={false} render={<Link href={edit ? `/dashboard/places/${edit.placeId}` : "/dashboard/places"} />} variant="outline">
-            Cancel
+            {t("Cancel")}
           </Button>
         </div>
       </form>

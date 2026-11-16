@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { formatDate } from "@/lib/format";
 import { LEVEL_LABELS } from "@/lib/scoring";
+import { getT } from "@/server/lang";
 import { requireRole } from "@/server/require-role";
 import { loadForAdminEdit } from "@/server/review";
 import { AssessmentEditForm, type EditCriterion } from "./edit-form";
@@ -12,12 +13,13 @@ import { AssessmentEditForm, type EditCriterion } from "./edit-form";
 // approval steps as a reviewed submission (hard rule 3).
 export default async function EditAssessmentPage({ params }: PageProps<"/dashboard/places/[id]/assessment">) {
   await requireRole("admin");
+  const t = await getT();
   const { id } = await params;
   const data = await loadForAdminEdit(id);
   if (!data) notFound();
   const { place, current, questionnaire } = data;
 
-  const label = (t: { en: string }) => t.en;
+  const label = t.pick;
   const criteria: EditCriterion[] = questionnaire
     .filter((c) => c.isActive)
     .map((c) => {
@@ -52,7 +54,7 @@ export default async function EditAssessmentPage({ params }: PageProps<"/dashboa
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href="/dashboard/places" className="underline">
-          Places
+          {t("Places")}
         </Link>
         {" / "}
         <Link href={`/dashboard/places/${place.id}`} className="underline">
@@ -60,18 +62,19 @@ export default async function EditAssessmentPage({ params }: PageProps<"/dashboa
         </Link>
       </nav>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Edit accessibility</h1>
+        <h1 className="text-2xl font-semibold">{t("Edit accessibility")}</h1>
         <p className="text-muted-foreground">
           {place.name}
-          {place.address ? ` · ${place.address}` : ""} · On the map now:{" "}
-          {place.publishedLevel ? LEVEL_LABELS[place.publishedLevel] : "Not yet rated"} · Last verified{" "}
-          {formatDate(place.lastVerifiedAt)}
+          {place.address ? ` · ${place.address}` : ""} ·{" "}
+          {t("On the map now: {level}", { level: place.publishedLevel ? t(LEVEL_LABELS[place.publishedLevel]) : t("Not yet rated") })} ·{" "}
+          {t("Last verified {date}", { date: formatDate(place.lastVerifiedAt, t.lang) })}
         </p>
       </div>
       <Alert>
         <AlertDescription>
-          For corrections by MOTIVAȚIE staff. Changes are published as soon as you save, without review, and are recorded in
-          the change history with your name. To check someone else&apos;s information, use the review queue instead.
+          {t(
+            "For corrections by MOTIVAȚIE staff. Changes are published as soon as you save, without review, and are recorded in the change history with your name. To check someone else's information, use the review queue instead.",
+          )}
         </AlertDescription>
       </Alert>
       <AssessmentEditForm

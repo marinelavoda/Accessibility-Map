@@ -150,7 +150,7 @@ Add new decisions at the top of the relevant section with a date.
 | Sign-in methods | Email + password and Google now; Apple with the mobile app (2026-10-30). Google's code is ready but stays off until `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set (2026-11-01) | Apple now (needs a paid Apple developer account; only relevant for iOS) |
 | Web sign-up | Open to anyone; new accounts are `user` and can't open the dashboard (2026-10-30) | Sign-in only (staff accounts would need another way to be created before the app exists) |
 | First admin | `npm run make-admin -- <email>` after signing up; afterwards roles are changed on the dashboard (2026-10-30) | Admin emails in a setting (a second place that decides roles) |
-| Dashboard language | English first, Romanian added once the screens settle (2026-10-30) | Both now (translation setup before the screens are stable) |
+| Dashboard language | Romanian by default, English via an RO/EN toggle in the header, remembered in a `lang` cookie (2026-11-16). Hand-made: `web/src/lib/i18n.ts` holds one dictionary with the English text as key, so untranslated strings show in English; criteria, questions and categories come bilingual from the database. | A translation library (next-intl, i18next): one extra dependency and build step for ~300 strings; the MOTIVAȚIE volunteer can edit one plain file instead |
 
 ## Open questions
 

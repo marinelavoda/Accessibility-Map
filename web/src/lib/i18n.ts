@@ -258,6 +258,198 @@ const RO: Record<string, string> = {
   "Longest since last verified": "Cele mai demult verificate",
   "Name (A–Z)": "Nume (A–Z)",
   "Recently added": "Adăugate recent",
+
+  // --- One place ---
+  "Saved.": "Salvat.",
+  "Hidden. The place no longer appears in the app; everything about it is kept.":
+    "Ascuns. Locul nu mai apare în aplicație; totul despre el se păstrează.",
+  "The place appears in the app again.": "Locul apare din nou în aplicație.",
+  "Saved. The new assessment is published on the map.": "Salvat. Noua evaluare este publicată pe hartă.",
+  "Saved. The answers are kept, but the level isn't shown on the map until the publishing rule is met (see Edit accessibility).":
+    "Salvat. Răspunsurile se păstrează, dar nivelul nu apare pe hartă până se îndeplinește regula de publicare (vezi Editează accesibilitatea).",
+  "Someone changed this place at the same time. Check it and try again.":
+    "Altcineva a modificat acest loc în același timp. Verifică și încearcă din nou.",
+  "On the map: {level}": "Pe hartă: {level}",
+  "Edit details": "Editează detaliile",
+  "Edit accessibility": "Editează accesibilitatea",
+  "Show in the app again": "Arată din nou în aplicație",
+  "Hide from the app": "Ascunde din aplicație",
+  Details: "Detalii",
+  "Other names": "Alte denumiri",
+  Location: "Locație",
+  "Change history for this place": "Istoricul modificărilor pentru acest loc",
+  "Published assessment": "Evaluarea publicată",
+  "No approved assessment yet.": "Nicio evaluare aprobată încă.",
+  "Verified {date}. Levels change by approving a submission{edit}.":
+    "Verificat la {date}. Nivelurile se schimbă prin aprobarea unei evaluări trimise{edit}.",
+  ", or with Edit accessibility": " sau prin Editează accesibilitatea",
+  Submissions: "Evaluări trimise",
+  "Nobody has submitted an assessment of this place yet.": "Nimeni nu a trimis încă o evaluare pentru acest loc.",
+  Delete: "Șterge",
+  "Delete place…": "Șterge locul…",
+  "Delete {name} for good? Use this only for a place added by mistake. The change history keeps a record of it.":
+    "Ștergi definitiv {name}? Folosește asta doar pentru un loc adăugat din greșeală. Istoricul modificărilor păstrează o înregistrare.",
+  "Deleting…": "Se șterge…",
+  "Yes, delete it": "Da, șterge-l",
+  Cancel: "Anulează",
+  "This place has assessments, so it can't be deleted. Hide it instead: its history is kept.":
+    "Acest loc are evaluări, deci nu poate fi șters. Ascunde-l în schimb: istoricul se păstrează.",
+  "Someone changed this place since you opened it. Reload the page to see the latest version.":
+    "Altcineva a modificat acest loc de când l-ai deschis. Reîncarcă pagina ca să vezi ultima versiune.",
+
+  // --- Add / edit a place ---
+  "Only for places that aren't on the list yet. It appears in the app right away as “Not yet rated”, so people can assess it.":
+    "Doar pentru locuri care nu sunt încă în listă. Apare imediat în aplicație ca „Neevaluat încă”, ca oamenii să îl poată evalua.",
+  "Edit place": "Editează locul",
+  "Find the location": "Găsește locația",
+  "Search OpenStreetMap for an address or place name in Chișinău, then pick the right result. It fills in the location and address below.":
+    "Caută în OpenStreetMap o adresă sau un nume de loc din Chișinău, apoi alege rezultatul potrivit. Completează locația și adresa de mai jos.",
+  "e.g. Ștefan cel Mare 83": "ex. Ștefan cel Mare 83",
+  "Searching…": "Se caută…",
+  Find: "Găsește",
+  "Search results": "Rezultatele căutării",
+  "This place comes from OpenStreetMap. If its name or location is wrong there too, consider fixing it on openstreetmap.org as well, so everyone's maps get the correction.":
+    "Acest loc provine din OpenStreetMap. Dacă numele sau locația sunt greșite și acolo, corectează-le și pe openstreetmap.org, ca toate hărțile să primească corectura.",
+  "Other names (optional)": "Alte denumiri (opțional)",
+  "One per line: old names, names in Russian, what people call it. Search finds these too.":
+    "Câte una pe rând: denumiri vechi, în rusă, cum îi spun oamenii. Căutarea le găsește și pe acestea.",
+  "Choose a category": "Alege o categorie",
+  Latitude: "Latitudine",
+  Longitude: "Longitudine",
+  "Check this location on OpenStreetMap (opens in a new tab)": "Verifică această locație pe OpenStreetMap (se deschide într-o filă nouă)",
+  "Address (optional)": "Adresă (opțional)",
+  "Is it one of these?": "Este unul dintre acestea?",
+  "These places are already within about 100 m. If yours is one of them, open it instead of adding it again.":
+    "Aceste locuri sunt deja la circa 100 m. Dacă al tău este unul dintre ele, deschide-l în loc să îl adaugi din nou.",
+  "It's a different place. Add it.": "Este un loc diferit. Adaugă-l.",
+  "Saving…": "Se salvează…",
+  "Save changes": "Salvează modificările",
+  "Add place": "Adaugă locul",
+  "Type at least 3 characters.": "Scrie cel puțin 3 caractere.",
+  "That's too long to search for.": "Textul este prea lung pentru căutare.",
+  "Nothing found in Chișinău. Try the street and number only.": "Nimic găsit în Chișinău. Încearcă doar strada și numărul.",
+  "The address search isn't answering right now. You can type the location by hand.":
+    "Căutarea adreselor nu răspunde acum. Poți scrie locația manual.",
+  "Check the highlighted fields.": "Verifică câmpurile evidențiate.",
+  "Enter the place's name.": "Scrie numele locului.",
+  "Choose a category.": "Alege o categorie.",
+  "Enter the latitude and longitude as numbers, e.g. 47.0262 and 28.8355.":
+    "Scrie latitudinea și longitudinea ca numere, ex. 47.0262 și 28.8355.",
+  "This location is outside Moldova. Check the numbers (latitude comes first, about 47).":
+    "Această locație este în afara Moldovei. Verifică numerele (latitudinea e prima, circa 47).",
+
+  // --- Edit accessibility ---
+  "Last verified {date}": "Ultima verificare: {date}",
+  "For corrections by MOTIVAȚIE staff. Changes are published as soon as you save, without review, and are recorded in the change history with your name. To check someone else's information, use the review queue instead.":
+    "Pentru corecturi făcute de echipa MOTIVAȚIE. Modificările se publică imediat ce salvezi, fără verificare, și se înregistrează în istoricul modificărilor cu numele tău. Pentru a verifica informațiile altcuiva, folosește coada de verificare.",
+  "Not accessible": "Inaccesibil",
+  Changed: "Modificat",
+  " · imported with a level only, no answers": " · importat doar cu nivel, fără răspunsuri",
+  "Published now: {value}": "Publicat acum: {value}",
+  "not assessed": "neevaluat",
+  "Not assessed": "Neevaluat",
+  "Undo changes to {name}": "Anulează modificările la {name}",
+  Undo: "Anulează",
+  "Edit answer for {name}": "Editează răspunsul pentru {name}",
+  "Edit answer": "Editează răspunsul",
+  Done: "Gata",
+  Criteria: "Criterii",
+  "No answer changes yet": "Niciun răspuns modificat încă",
+  "Publishing saves a new assessment; the current one is kept in the history.":
+    "Publicarea salvează o evaluare nouă; cea curentă se păstrează în istoric.",
+  "This place has no assessment yet; this will be its first.": "Acest loc nu are încă o evaluare; aceasta va fi prima.",
+  Changes: "Modificări",
+  "notes changed": "note modificate",
+  "notes removed": "note șterse",
+  "not rated": "neevaluat",
+  "not rated yet (see below)": "neevaluat încă (vezi mai jos)",
+  "Suggested level:": "Nivel sugerat:",
+  "Level to publish": "Nivelul de publicat",
+  " (published now)": " (publicat acum)",
+  "This would take the place off the map (“Not yet rated”). ": "Asta ar scoate locul de pe hartă („Neevaluat încă”). ",
+  "To show “Inaccessible”, the entry path (access, ramp, entrance doors) must be answered.":
+    "Pentru a afișa „Inaccesibil”, trebuie răspuns la calea de intrare (acces, rampă, uși de intrare).",
+  "To show “{level}”, all 6 mandatory criteria must be answered.":
+    "Pentru a afișa „{level}”, trebuie răspuns la toate cele 6 criterii obligatorii.",
+  "The answers are still saved.": "Răspunsurile se salvează oricum.",
+  "Someone checked the place in person.": "Cineva a verificat locul la fața locului.",
+  "Sets “last verified” to today. Leave it unticked for a desk correction.":
+    "Setează „ultima verificare” la azi. Lasă nebifat pentru o corectură de la birou.",
+  "Why the change? (optional, kept in the change history)": "De ce modificarea? (opțional, se păstrează în istoric)",
+  "Press Done (or Cancel) on the criteria you're editing first.":
+    "Apasă mai întâi Gata (sau Anulează) la criteriile pe care le editezi.",
+  "Publishing…": "Se publică…",
+  "Publish changes": "Publică modificările",
+
+  "This place comes from OpenStreetMap and the next import would add it back. Hide it instead.":
+    "Acest loc provine din OpenStreetMap și următorul import l-ar adăuga înapoi. Ascunde-l în schimb.",
+
+  // --- Users & roles ---
+  "Unknown role.": "Rol necunoscut.",
+  "You can't change your own role.": "Nu îți poți schimba propriul rol.",
+  "This account no longer exists.": "Acest cont nu mai există.",
+  "No change.": "Nicio modificare.",
+  "Role changed to {role}.": "Rolul a fost schimbat în {role}.",
+  "can submit assessments (in the app).": "poate trimite evaluări (în aplicație).",
+  "can also use this dashboard and review submissions.": "poate folosi și acest panou și verifica evaluările trimise.",
+  "can also manage places and roles.": "poate administra și locurile și rolurile.",
+  "{accounts}, of which {staff} reviewers or admins.": "{accounts}, dintre care {staff} verificatori sau administratori.",
+  Joined: "Înregistrat la",
+  Role: "Rol",
+  "{role} (you)": "{role} (tu)",
+  "Role for {name}": "Rolul pentru {name}",
+  Save: "Salvează",
+
+  // --- Export ---
+  "Download the data as CSV files, which open in Excel and Google Sheets. Files include pending, rejected and hidden data. People appear only as user IDs, never names or emails.":
+    "Descarcă datele ca fișiere CSV, care se deschid în Excel și Google Sheets. Fișierele includ și datele în așteptare, respinse și ascunse. Persoanele apar doar ca ID-uri de utilizator, niciodată nume sau e-mailuri.",
+
+  // Titles and descriptions are in src/server/export.ts
+  "Every place, including hidden ones, with its published level and location.":
+    "Toate locurile, inclusiv cele ascunse, cu nivelul publicat și locația.",
+  "Every assessment of every place: current, older, pending and rejected.":
+    "Toate evaluările tuturor locurilor: curente, mai vechi, în așteptare și respinse.",
+  Answers: "Răspunsuri",
+  "One row per answer: criterion, level, and the answer in Romanian and English.":
+    "Un rând per răspuns: criteriu, nivel și răspunsul în română și engleză.",
+  "Every submission and the review decision, with the suggested level.":
+    "Toate evaluările trimise și decizia de verificare, cu nivelul sugerat.",
+  Photos: "Fotografii",
+  "Which photo belongs to which criterion. Links are added once photo storage is set up.":
+    "Care fotografie aparține cărui criteriu. Linkurile se adaugă după configurarea stocării foto.",
+  "Every change to the data: what, when, and the ID of who made it.":
+    "Fiecare modificare a datelor: ce, când și ID-ul celui care a făcut-o.",
+
+  // --- Change history ---
+  "Every change to the data, newest first. Only admins can see this page.":
+    "Fiecare modificare a datelor, cele mai noi primele. Doar administratorii văd această pagină.",
+  "What changed": "Ce s-a modificat",
+  Everything: "Tot",
+  Assessments: "Evaluări",
+  Users: "Utilizatori",
+  "Changed by": "Modificat de",
+  Anyone: "Oricine",
+  "System (imports, scripts)": "Sistem (importuri, scripturi)",
+  Filter: "Filtrează",
+  "Showing changes for {place} only.": "Se afișează doar modificările pentru {place}.",
+  "an unknown place": "un loc necunoscut",
+  "Show all places": "Arată toate locurile",
+  When: "Când",
+  Who: "Cine",
+  What: "Ce",
+  About: "Despre",
+  Change: "Modificare",
+  System: "Sistem",
+  "Former user": "Fost utilizator",
+  Added: "Adăugat",
+  Deleted: "Șters",
+  "A place": "Un loc",
+  "(deleted)": "(șters)",
+  removed: "eliminat",
+  "No changes match these filters.": "Nicio modificare nu corespunde acestor filtre.",
+  "More changes": "Mai multe modificări",
+  "Back to newest": "Înapoi la cele mai noi",
+  "Older changes": "Modificări mai vechi",
 };
 
 /**

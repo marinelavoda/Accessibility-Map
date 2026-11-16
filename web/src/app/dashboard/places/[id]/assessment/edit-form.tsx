@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CriterionFields, type CriterionQuestions, type CriterionValue } from "@/components/criterion-fields";
+import { useT } from "@/components/lang-provider";
+import type { T } from "@/lib/i18n";
 import {
   isPublishable,
   LEVEL_LABELS,
@@ -33,6 +35,7 @@ export type EditCriterion = CriterionQuestions & {
 };
 
 const EMPTY: CriterionValue = { main: "", details: [], notes: "" };
+// Keys into the translation dictionary (src/lib/i18n.ts).
 const RESULT_LABEL: Record<ResultLevel, string> = {
   accessible: "Accessible",
   partial: "Partially accessible",
@@ -53,6 +56,7 @@ export function AssessmentEditForm({
   publishedOverall: Level | null;
   mandatory: string[];
 }) {
+  const t = useT();
   // The answers as they will be published (only changed by "Done").
   const [answers, setAnswers] = useState<Record<string, CriterionValue>>(() =>
     Object.fromEntries(criteria.map((c) => [c.code, c.published ?? EMPTY])),
@@ -81,6 +85,7 @@ export function AssessmentEditForm({
   const level = chosenLevel ?? (changes.length === 0 && publishedOverall ? publishedOverall : live.level);
   const levelChanged = level !== publishedOverall;
   const publishable = isPublishable(merged, level, mandatory);
+  const ruleLabel = (code: string) => t(SUGGESTION_LABELS[code] ?? code);
 
   function startEditing(c: EditCriterion) {
     setDrafts((d) => ({ ...d, [c.code]: answers[c.code] }));
@@ -107,7 +112,7 @@ export function AssessmentEditForm({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       {/* --- Left: what's published, criterion by criterion --- */}
-      <ul className="divide-y rounded-lg border" aria-label="Criteria">
+      <ul className="divide-y rounded-lg border" aria-label={t("Criteria")}>
         {criteria.map((c) => {
           const draft = drafts[c.code];
           const value = answers[c.code];
@@ -118,23 +123,24 @@ export function AssessmentEditForm({
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-medium">{c.name}</h3>
-                    {c.mandatory && <Badge variant="outline">Mandatory</Badge>}
-                    {isChanged(c) && <Badge variant="secondary">Changed</Badge>}
+                    {c.mandatory && <Badge variant="outline">{t("Mandatory")}</Badge>}
+                    {isChanged(c) && <Badge variant="secondary">{t("Changed")}</Badge>}
                   </div>
                   {!draft && (
                     <div className="space-y-0.5 text-sm">
                       <div>
-                        <LevelText level={rowLevel} />
-                        {value.main && <span className="text-muted-foreground"> · {describe(c, value)}</span>}
+                        <LevelText level={rowLevel} t={t} />
+                        {value.main && <span className="text-muted-foreground"> · {describe(c, value, t)}</span>}
                         {!value.main && c.publishedLevel && (
-                          <span className="text-muted-foreground"> · imported with a level only, no answers</span>
+                          <span className="text-muted-foreground">{t(" · imported with a level only, no answers")}</span>
                         )}
                       </div>
                       {value.notes && <div className="text-muted-foreground italic">“{value.notes}”</div>}
                       {isChanged(c) && (
                         <div className="text-muted-foreground">
-                          Published now:{" "}
-                          {c.published ? describe(c, c.published) : c.publishedLevel ? RESULT_LABEL[c.publishedLevel] : "not assessed"}
+                          {t("Published now: {value}", {
+                            value: c.published ? describe(c, c.published, t) : c.publishedLevel ? t(RESULT_LABEL[c.publishedLevel]) : t("not assessed"),
+                          })}
                         </div>
                       )}
                     </div>
@@ -143,8 +149,8 @@ export function AssessmentEditForm({
                 {!draft && (
                   <div className="flex gap-2">
                     {isChanged(c) && (
-                      <Button type="button" variant="ghost" size="sm" onClick={() => undo(c)} aria-label={`Undo changes to ${c.name}`}>
-                        Undo
+                      <Button type="button" variant="ghost" size="sm" onClick={() => undo(c)} aria-label={t("Undo changes to {name}", { name: c.name })}>
+                        {t("Undo")}
                       </Button>
                     )}
                     <Button
@@ -152,9 +158,9 @@ export function AssessmentEditForm({
                       variant="outline"
                       size="sm"
                       onClick={() => startEditing(c)}
-                      aria-label={`Edit answer for ${c.name}`}
+                      aria-label={t("Edit answer for {name}", { name: c.name })}
                     >
-                      Edit answer
+                      {t("Edit answer")}
                     </Button>
                   </div>
                 )}
@@ -166,14 +172,14 @@ export function AssessmentEditForm({
                     criterion={c}
                     value={draft}
                     onChange={(change) => setDrafts((d) => ({ ...d, [c.code]: { ...d[c.code], ...change } }))}
-                    mark={c.published ? { code: c.published.main, label: "(published)" } : undefined}
+                    mark={c.published ? { code: c.published.main, label: t("(published)") } : undefined}
                   />
                   <div className="flex gap-2">
                     <Button type="button" size="sm" onClick={() => finishEditing(c.code)} disabled={!draft.main}>
-                      Done
+                      {t("Done")}
                     </Button>
                     <Button type="button" variant="outline" size="sm" onClick={() => closeDraft(c.code)}>
-                      Cancel
+                      {t("Cancel")}
                     </Button>
                   </div>
                 </div>
@@ -187,13 +193,11 @@ export function AssessmentEditForm({
       <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
         <Card>
           <CardHeader>
-            <CardTitle>
-              {changes.length === 0 ? "No answer changes yet" : `${changes.length} change${changes.length === 1 ? "" : "s"}`}
-            </CardTitle>
+            <CardTitle>{changes.length === 0 ? t("No answer changes yet") : t.n(changes.length, "change")}</CardTitle>
             <CardDescription>
               {expectedCurrentId
-                ? "Publishing saves a new assessment; the current one is kept in the history."
-                : "This place has no assessment yet; this will be its first."}
+                ? t("Publishing saves a new assessment; the current one is kept in the history.")
+                : t("This place has no assessment yet; this will be its first.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -202,15 +206,15 @@ export function AssessmentEditForm({
               <input type="hidden" name="expectedCurrentId" value={expectedCurrentId ?? ""} />
 
               {(changes.length > 0 || levelChanged) && (
-                <ul className="space-y-1 text-sm" aria-label="Changes">
+                <ul className="space-y-1 text-sm" aria-label={t("Changes")}>
                   {changes.map((c) => {
-                    const before = c.published ? describe(c, c.published) : "not assessed";
-                    const after = describe(c, answers[c.code]);
+                    const before = c.published ? describe(c, c.published, t) : t("not assessed");
+                    const after = describe(c, answers[c.code], t);
                     return (
                       <li key={c.code}>
                         <span className="font-medium">{c.name}:</span>{" "}
                         {before === after ? (
-                          answers[c.code].notes ? "notes changed" : "notes removed"
+                          answers[c.code].notes ? t("notes changed") : t("notes removed")
                         ) : (
                           <>
                             <span className="text-muted-foreground">{before} →</span> {after}
@@ -221,9 +225,9 @@ export function AssessmentEditForm({
                   })}
                   {levelChanged && (
                     <li>
-                      <span className="font-medium">Level on the map:</span>{" "}
-                      <span className="text-muted-foreground">{publishedOverall ? LEVEL_LABELS[publishedOverall] : "not rated"} →</span>{" "}
-                      {publishable ? LEVEL_LABELS[level] : "not rated yet (see below)"}
+                      <span className="font-medium">{t("Level on the map")}:</span>{" "}
+                      <span className="text-muted-foreground">{publishedOverall ? t(LEVEL_LABELS[publishedOverall]) : t("not rated")} →</span>{" "}
+                      {publishable ? t(LEVEL_LABELS[level]) : t("not rated yet (see below)")}
                     </li>
                   )}
                 </ul>
@@ -231,20 +235,20 @@ export function AssessmentEditForm({
 
               <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm" aria-live="polite">
                 <div>
-                  Suggested level: <strong>{LEVEL_LABELS[live.level]}</strong>
+                  {t("Suggested level:")} <strong>{t(LEVEL_LABELS[live.level])}</strong>
                 </div>
                 {live.reasons.length > 0 && (
-                  <div className="text-muted-foreground">Because: {live.reasons.map((r) => SUGGESTION_LABELS[r] ?? r).join("; ")}.</div>
+                  <div className="text-muted-foreground">{t("Because: {reasons}.", { reasons: live.reasons.map(ruleLabel).join("; ") })}</div>
                 )}
                 {live.notes.map((n) => (
                   <div key={n} className="text-muted-foreground">
-                    · {SUGGESTION_LABELS[n] ?? n}
+                    · {ruleLabel(n)}
                   </div>
                 ))}
               </div>
 
               <label className="grid gap-1 text-sm">
-                Level to publish
+                {t("Level to publish")}
                 <select
                   name="level"
                   value={level}
@@ -253,9 +257,9 @@ export function AssessmentEditForm({
                 >
                   {LEVELS.map((l) => (
                     <option key={l} value={l}>
-                      {LEVEL_LABELS[l]}
-                      {l === live.level ? " (suggested)" : ""}
-                      {l === publishedOverall ? " (published now)" : ""}
+                      {t(LEVEL_LABELS[l])}
+                      {l === live.level ? t(" (suggested)") : ""}
+                      {l === publishedOverall ? t(" (published now)") : ""}
                     </option>
                   ))}
                 </select>
@@ -264,11 +268,11 @@ export function AssessmentEditForm({
                 // A place that is on the map now would disappear from it: make that impossible to miss.
                 <Alert variant={publishedOverall ? "destructive" : "default"}>
                   <AlertDescription>
-                    {publishedOverall ? "This would take the place off the map (“Not yet rated”). " : ""}
+                    {publishedOverall ? t("This would take the place off the map (“Not yet rated”). ") : ""}
                     {level === "inaccessible"
-                      ? "To show “Inaccessible”, the entry path (access, ramp, entrance doors) must be answered."
-                      : `To show “${LEVEL_LABELS[level]}”, all 6 mandatory criteria must be answered.`}{" "}
-                    The answers are still saved.
+                      ? t("To show “Inaccessible”, the entry path (access, ramp, entrance doors) must be answered.")
+                      : t("To show “{level}”, all 6 mandatory criteria must be answered.", { level: t(LEVEL_LABELS[level]) })}{" "}
+                    {t("The answers are still saved.")}
                   </AlertDescription>
                 </Alert>
               )}
@@ -276,17 +280,17 @@ export function AssessmentEditForm({
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" name="newVisit" value="yes" className="mt-1" />
                 <span>
-                  Someone checked the place in person.{" "}
-                  <span className="text-muted-foreground">Sets “last verified” to today. Leave it unticked for a desk correction.</span>
+                  {t("Someone checked the place in person.")}{" "}
+                  <span className="text-muted-foreground">{t("Sets “last verified” to today. Leave it unticked for a desk correction.")}</span>
                 </span>
               </label>
               <label className="grid gap-1 text-sm">
-                Why the change? (optional, kept in the change history)
+                {t("Why the change? (optional, kept in the change history)")}
                 <textarea name="note" rows={2} maxLength={1000} className="rounded-lg border border-input bg-transparent px-2 py-1" />
               </label>
 
               {openDrafts > 0 && (
-                <p className="text-sm text-muted-foreground">Press Done (or Cancel) on the criteria you&apos;re editing first.</p>
+                <p className="text-sm text-muted-foreground">{t("Press Done (or Cancel) on the criteria you're editing first.")}</p>
               )}
               {state?.error && (
                 <Alert variant="destructive" role="alert">
@@ -294,7 +298,7 @@ export function AssessmentEditForm({
                 </Alert>
               )}
               <Button type="submit" className="w-full" disabled={saving || openDrafts > 0}>
-                {saving ? "Publishing…" : "Publish changes"}
+                {saving ? t("Publishing…") : t("Publish changes")}
               </Button>
             </form>
           </CardContent>
@@ -304,20 +308,20 @@ export function AssessmentEditForm({
   );
 }
 
-function LevelText({ level }: { level: ResultLevel | null }) {
-  if (!level) return <span className="text-muted-foreground">Not assessed</span>;
+function LevelText({ level, t }: { level: ResultLevel | null; t: T }) {
+  if (!level) return <span className="text-muted-foreground">{t("Not assessed")}</span>;
   const symbol = { accessible: "✓", partial: "◐", inaccessible: "✗", not_applicable: "–" }[level];
   return (
     <span className="font-medium">
       <span aria-hidden="true">{symbol} </span>
-      {RESULT_LABEL[level]}
+      {t(RESULT_LABEL[level])}
     </span>
   );
 }
 
 /** "No (stairs, curb)": the main answer and the ticked details, in words. */
-function describe(c: CriterionQuestions, value: CriterionValue): string {
-  if (!value.main) return "not assessed";
+function describe(c: CriterionQuestions, value: CriterionValue, t: T): string {
+  if (!value.main) return t("not assessed");
   const main = c.mainOptions.find((o) => o.code === value.main)?.label ?? value.main;
   const details = value.details.map((d) => c.details?.options.find((o) => o.code === d)?.label ?? d);
   return details.length > 0 ? `${main} (${details.join(", ")})` : main;

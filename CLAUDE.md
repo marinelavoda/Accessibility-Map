@@ -91,7 +91,7 @@ Run these from `web/`. Node is installed with fnm: if `node`/`npm` isn't found, 
   or restart it afterwards: it keeps the deleted database file open)
 - `npm run db:check` — verify database constraints against the migrations (Python 3)
 - `npm test` — unit tests (roles, passwords, CSV export, change descriptions, scoring rules, approval plan,
-  place form checks, places list filters, overview limits)
+  place form checks, places list filters, overview limits, translations)
 - `bash test/access-check.sh` — signs in as each sample role and checks which dashboard pages
   open (needs `npm run dev` running and the local sample data; local only)
 - `npm run make-admin -- <email> [--remote]` — make an existing account admin (first admin only)
@@ -122,3 +122,8 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
   action, which jumps the select back to its first option (see `places/place-form.tsx`).
 - Managing places lives in `web/src/server/places-admin.ts` (writes) and `src/lib/place-input.ts`
   (form checks, pure). It never touches the published fields (hard rule 3).
+- Dashboard texts: Romanian by default, English via the RO/EN toggle (`lang` cookie). Server pages use
+  `const t = await getT()` (`src/server/lang.ts`), client components `const t = useT()`; both call
+  `t("English text")`, which looks the Romanian up in `src/lib/i18n.ts` and falls back to English. Dates:
+  `formatDate(date, t.lang)`. Database labels (`{ro, en}`): `t.pick(label)`. Counts: `t.n(3, "place")`.
+  Error messages thrown on the server are English keys too; actions wrap them with `t(error.message)`.

@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { describeChange } from "@/lib/change-diff";
 import { getPlaceName, HISTORY_TABLES, listChangers, listChanges, type HistoryFilters } from "@/server/history";
+import { getT } from "@/server/lang";
 import { requireRole } from "@/server/require-role";
 
+// Keys into the translation dictionary (src/lib/i18n.ts).
 const ACTION_LABEL = { insert: "Added", update: "Changed", delete: "Deleted" };
 
 // Change history (PRD R26): every change, who made it and when. Admins only.
@@ -13,6 +15,7 @@ const ACTION_LABEL = { insert: "Added", update: "Changed", delete: "Deleted" };
 // so a filtered view can be bookmarked or sent to a colleague.
 export default async function HistoryPage({ searchParams }: PageProps<"/dashboard/history">) {
   await requireRole("admin");
+  const t = await getT();
 
   const params = await searchParams;
   const one = (key: string) => (typeof params[key] === "string" ? params[key] : undefined);
@@ -38,31 +41,33 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
     return `/dashboard/history${next.size ? `?${next}` : ""}`;
   };
 
+  const tableLabel = (table: string) => t(HISTORY_TABLES[table as keyof typeof HISTORY_TABLES] ?? table);
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Change history</h1>
-        <p className="text-muted-foreground">Every change to the data, newest first. Only admins can see this page.</p>
+        <h1 className="text-2xl font-semibold">{t("Change history")}</h1>
+        <p className="text-muted-foreground">{t("Every change to the data, newest first. Only admins can see this page.")}</p>
       </div>
 
       <form method="get" className="flex flex-wrap items-end gap-3">
         {filters.place && <input type="hidden" name="place" value={filters.place} />}
         <label className="grid gap-1 text-sm">
-          What changed
+          {t("What changed")}
           <select name="table" defaultValue={filters.table ?? ""} className="h-8 rounded-lg border border-input bg-transparent px-2">
-            <option value="">Everything</option>
-            {Object.entries(HISTORY_TABLES).map(([value, label]) => (
+            <option value="">{t("Everything")}</option>
+            {Object.keys(HISTORY_TABLES).map((value) => (
               <option key={value} value={value}>
-                {label}
+                {tableLabel(value)}
               </option>
             ))}
           </select>
         </label>
         <label className="grid gap-1 text-sm">
-          Changed by
+          {t("Changed by")}
           <select name="by" defaultValue={filters.by ?? ""} className="h-8 rounded-lg border border-input bg-transparent px-2">
-            <option value="">Anyone</option>
-            <option value="system">System (imports, scripts)</option>
+            <option value="">{t("Anyone")}</option>
+            <option value="system">{t("System (imports, scripts)")}</option>
             {changers.map((person) => (
               <option key={person.id} value={person.id}>
                 {person.name}
@@ -71,20 +76,20 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
           </select>
         </label>
         <Button type="submit" size="sm">
-          Filter
+          {t("Filter")}
         </Button>
         {(filters.table || filters.by || filters.place) && (
           <Link href="/dashboard/history" className="text-sm underline">
-            Clear filters
+            {t("Clear filters")}
           </Link>
         )}
       </form>
 
       {filters.place && (
         <p className="text-sm">
-          Showing changes for <strong>{placeName ?? "an unknown place"}</strong> only.{" "}
+          {t("Showing changes for {place} only.", { place: placeName ?? t("an unknown place") })}{" "}
           <Link href={withFilters({ place: undefined })} className="underline">
-            Show all places
+            {t("Show all places")}
           </Link>
         </p>
       )}
@@ -93,11 +98,11 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>When</TableHead>
-              <TableHead>Who</TableHead>
-              <TableHead>What</TableHead>
-              <TableHead>About</TableHead>
-              <TableHead>Change</TableHead>
+              <TableHead>{t("When")}</TableHead>
+              <TableHead>{t("Who")}</TableHead>
+              <TableHead>{t("What")}</TableHead>
+              <TableHead>{t("About")}</TableHead>
+              <TableHead>{t("Change")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -106,20 +111,24 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
               return (
                 <TableRow key={c.id} className="align-top">
                   <TableCell className="whitespace-nowrap">
-                    {c.changedAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Chisinau" })}
+                    {c.changedAt.toLocaleString(t.lang === "ro" ? "ro-RO" : "en-GB", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: "Europe/Chisinau",
+                    })}
                   </TableCell>
                   <TableCell>
                     {!c.changedById ? (
-                      <span className="text-muted-foreground">System</span>
+                      <span className="text-muted-foreground">{t("System")}</span>
                     ) : c.changedByDeleted ? (
-                      <span className="text-muted-foreground">Former user</span>
+                      <span className="text-muted-foreground">{t("Former user")}</span>
                     ) : (
                       c.changedByName
                     )}
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline">
-                      {ACTION_LABEL[c.action]} · {HISTORY_TABLES[c.tableName as keyof typeof HISTORY_TABLES] ?? c.tableName}
+                      {t(ACTION_LABEL[c.action])} · {tableLabel(c.tableName)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -130,7 +139,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
                     ) : c.userName ? (
                       c.userName
                     ) : c.tableName === "places" && c.action === "delete" ? (
-                      `${(c.oldRow as { name?: string } | null)?.name ?? "A place"} (deleted)`
+                      `${(c.oldRow as { name?: string } | null)?.name ?? t("A place")} ${t("(deleted)")}`
                     ) : (
                       <span className="font-mono text-xs text-muted-foreground">{c.recordId}</span>
                     )}
@@ -148,7 +157,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
                                 <del className="text-muted-foreground">{f.from}</del> →{" "}
                               </>
                             )}
-                            {f.to ?? <span className="text-muted-foreground">removed</span>}
+                            {f.to ?? <span className="text-muted-foreground">{t("removed")}</span>}
                           </li>
                         ))}
                       </ul>
@@ -160,7 +169,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
             {changes.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground">
-                  No changes match these filters.
+                  {t("No changes match these filters.")}
                 </TableCell>
               </TableRow>
             )}
@@ -169,15 +178,15 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dashboar
       </div>
 
       {(filters.before || hasOlder) && (
-        <nav aria-label="More changes" className="flex gap-4 text-sm">
+        <nav aria-label={t("More changes")} className="flex gap-4 text-sm">
           {filters.before && (
             <Link href={withFilters({})} className="underline">
-              Back to newest
+              {t("Back to newest")}
             </Link>
           )}
           {hasOlder && (
             <Link href={withFilters({ before: String(changes.at(-1)!.id) })} className="underline">
-              Older changes
+              {t("Older changes")}
             </Link>
           )}
         </nav>
