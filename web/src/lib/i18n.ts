@@ -34,6 +34,7 @@ const RO_NOUNS: Record<string, [string, string]> = {
   hour: ["oră", "ore"],
   account: ["cont", "conturi"],
   change: ["modificare", "modificări"],
+  result: ["rezultat", "rezultate"],
 };
 
 /** "1 place", "2 places" / "1 loc", "2 locuri", "20 de locuri". */
@@ -465,6 +466,10 @@ const RO: Record<string, string> = {
   Barrier: "Obstacol",
   "Nobody has assessed this place yet. Soon you'll be able to send an assessment yourself.":
     "Nimeni nu a evaluat încă acest loc. În curând veți putea trimite chiar dumneavoastră o evaluare.",
+  "This place isn't on the map yet.": "Acest loc nu este încă pe hartă.",
+  "Search for a place": "Caută un loc",
+  "Search: pharmacy, hospital, street…": "Caută: farmacie, spital, stradă…",
+  "No places found.": "Nu am găsit niciun loc.",
 };
 
 /**

@@ -137,5 +137,7 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
   server bundle. MapLibre 6 needs its worker file served by the site: `scripts/copy-map-worker.mts` copies it to
   `public/maplibre-gl-worker.mjs` before `npm run dev` and `npm run build` (not committed). MapLibre's CSS makes
   the map box `position: relative`; it sits inside an absolutely positioned box to fill the page.
-- Public pages read only through `src/server/public-places.ts` (`listMapPlaces`, `getPublicPlace`): active
-  places, and the current assessment only when the place has a published level (hard rule 2).
+- Public pages read only through `src/server/public-places.ts` (`listMapPlaces`, `getPublicPlace`,
+  `findPlaceByOsm`, `searchPublicPlaces`): active places, and the current assessment only when the place has a
+  published level (hard rule 2). The map calls the server through `src/app/actions.ts`: public server actions,
+  deliberately without `requireRole()` because they only read public data; every input is checked.

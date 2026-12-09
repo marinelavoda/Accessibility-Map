@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { LangToggle } from "@/components/lang-toggle";
 import { PlaceDetails } from "@/components/place-details";
+import { PlaceSearch } from "@/components/place-search";
 import { PublicMap } from "@/components/public-map";
 import { LEVEL_COLOR, LEVEL_LABEL, type Level } from "@/lib/level-style";
 import { getPublicPlace, listMapPlaces } from "@/server/public-places";
@@ -30,7 +31,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <main className="relative flex-1">
         <PublicMap places={places} selected={place ? { id: place.id, lat: place.lat, lng: place.lng } : null} />
 
-        <Legend t={t} />
+        {/* Search on top, the legend under it (full width on phones). */}
+        <div className="pointer-events-none absolute top-3 right-3 left-3 z-20 flex flex-col items-start gap-2 md:right-auto md:w-96">
+          <div className="pointer-events-auto w-full">
+            <PlaceSearch />
+          </div>
+          <Legend t={t} />
+        </div>
 
         {place && (
           // Phone: a sheet over the bottom of the map. Wider screens: a panel on the right.
@@ -56,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
 function Legend({ t }: { t: Awaited<ReturnType<typeof getT>> }) {
   return (
-    <ul className="absolute top-3 left-3 z-10 space-y-1 rounded-lg bg-white/95 px-3 py-2 text-xs shadow" aria-label={t("Legend")}>
+    <ul className="pointer-events-auto space-y-1 rounded-lg bg-white/95 px-3 py-2 text-xs shadow" aria-label={t("Legend")}>
       {(Object.keys(LEVEL_LABEL) as Level[]).map((level) => (
         <li key={level} className="flex items-center gap-2">
           <span aria-hidden className="inline-block size-3 rounded-full ring-2 ring-white" style={{ background: LEVEL_COLOR[level] }} />

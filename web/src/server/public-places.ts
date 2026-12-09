@@ -2,8 +2,10 @@
 // active places, and for places with a published level, their current (approved) assessment.
 // Pending, rejected and hidden data never leaves this file.
 
-import { and, asc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
+import type { OsmRef } from "@/lib/map-feature-id";
+import { toSearchQuery } from "@/lib/place-filters";
 import {
   answers,
   assessments,
@@ -52,6 +54,37 @@ export async function listMapPlaces(): Promise<MapPlace[]> {
     .from(places)
     .where(and(eq(places.status, "active"), isNotNull(places.publishedLevel)));
   return rows.map((r) => ({ ...r, level: r.level! }));
+}
+
+/** The active place imported from this OpenStreetMap element (a tapped base-map icon), or null. */
+export async function findPlaceByOsm(ref: OsmRef): Promise<string | null> {
+  const [row] = await getDb()
+    .select({ id: places.id })
+    .from(places)
+    .where(and(eq(places.osmType, ref.osmType), eq(places.osmId, ref.osmId), eq(places.status, "active")));
+  return row?.id ?? null;
+}
+
+export type SearchResult = { id: string; name: string; address: string | null; category: Translated; level: Level | null };
+
+/**
+ * Search suggestions for the map: active places only, rated or not, best matches first.
+ * Same search index and query rules as the dashboard (toSearchQuery: diacritics ignored,
+ * every word must match the start of a word in the name, other names or address).
+ */
+export async function searchPublicPlaces(text: string, limit = 8): Promise<SearchResult[]> {
+  const match = toSearchQuery(text);
+  if (!match) return [];
+  // Plain SQL: Drizzle can't join the search index (an FTS5 table) or sort by its rank.
+  const rows = await getDb().all<{ id: string; name: string; address: string | null; category: string; level: Level | null }>(sql`
+    SELECT p.id, p.name, p.address, c.name AS category, p.published_level AS level
+    FROM place_search s
+    JOIN places p ON p.id = s.place_id
+    JOIN categories c ON c.id = p.category_id
+    WHERE place_search MATCH ${match} AND p.status = 'active'
+    ORDER BY s.rank
+    LIMIT ${limit}`);
+  return rows.map((r) => ({ ...r, category: JSON.parse(r.category) as Translated }));
 }
 
 /** One active place with its published assessment, or null (missing, hidden or gone from OpenStreetMap). */

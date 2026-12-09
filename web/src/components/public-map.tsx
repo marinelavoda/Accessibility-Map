@@ -1,8 +1,11 @@
 "use client";
 
-// The public map: OpenFreeMap's base map (streets and the shop/café labels of OpenStreetMap)
+// The public map: OpenFreeMap's base map (streets and the shop/café icons of OpenStreetMap)
 // with coloured markers for places that have a published accessibility level. Nearby
 // markers are grouped into clusters with a count when zoomed out.
+//
+// - Click a coloured marker, or a base-map icon of one of our places: its panel opens.
+// - The open place gets a dark ring, so it can be found even without a coloured marker.
 //
 // MapLibre only works in the browser, so it's loaded inside useEffect (after the page has
 // opened) instead of imported at the top: that keeps it out of the server bundle.
@@ -10,7 +13,8 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent, Popup } from "maplibre-gl";
+import { placeForMapIcon } from "@/app/actions";
 import { useT } from "@/components/lang-provider";
 import { LEVEL_COLOR } from "@/lib/level-style";
 import type { MapPlace } from "@/server/public-places";
@@ -19,10 +23,11 @@ import type { MapPlace } from "@/server/public-places";
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const CHISINAU: [number, number] = [28.8575, 47.0105]; // [lng, lat]
 
+type Selected = { id: string; lat: number; lng: number };
 type Props = {
   places: MapPlace[];
-  /** The open place, if any: the map starts there. */
-  selected?: { id: string; lat: number; lng: number } | null;
+  /** The open place, if any: the map starts there and rings it. */
+  selected?: Selected | null;
 };
 
 export function PublicMap({ places, selected }: Props) {
@@ -30,21 +35,28 @@ export function PublicMap({ places, selected }: Props) {
   const router = useRouter();
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  // The map's click handlers are created once; these refs let them see the latest values.
+  const latest = useRef({ t, selected });
+  useEffect(() => {
+    latest.current = { t, selected };
+  });
 
   // Create the map once.
   useEffect(() => {
     let cancelled = false;
+    let popup: Popup | null = null;
     (async () => {
       const maplibregl = await import("maplibre-gl");
       if (cancelled || !container.current) return;
       // MapLibre's background file, copied into public/ by scripts/copy-map-worker.mts.
       maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
 
+      const start = latest.current.selected ?? null;
       const m = new maplibregl.Map({
         container: container.current,
         style: STYLE_URL,
-        center: selected ? [selected.lng, selected.lat] : CHISINAU,
-        zoom: selected ? 16 : 12.5,
+        center: start ? [start.lng, start.lat] : CHISINAU,
+        zoom: start ? 16 : 12.5,
         minZoom: 10,
         maxBounds: [[28.55, 46.85], [29.15, 47.15]], // Chișinău and a bit around it
       });
@@ -62,9 +74,19 @@ export function PublicMap({ places, selected }: Props) {
             m.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name"], ["get", "name:latin"]]);
           }
         }
+        // The base map's own place icons (shops, cafés, pharmacies…).
+        const iconLayers = m.getStyle().layers.filter((l) => "source-layer" in l && l["source-layer"] === "poi").map((l) => l.id);
+
+        // The open place: a dark ring, drawn under the markers.
+        m.addSource("selected", { type: "geojson", data: ringData(start) });
+        m.addLayer({
+          id: "selected-ring",
+          type: "circle",
+          source: "selected",
+          paint: { "circle-radius": 16, "circle-color": "rgba(17,24,39,0.15)", "circle-stroke-width": 3, "circle-stroke-color": "#111827" },
+        });
 
         m.addSource("places", { type: "geojson", data: toGeoJson(places), cluster: true, clusterRadius: 40, clusterMaxZoom: 15 });
-
         // Clusters: a dark circle with the number of places inside.
         m.addLayer({
           id: "clusters",
@@ -81,7 +103,6 @@ export function PublicMap({ places, selected }: Props) {
           layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 13 },
           paint: { "text-color": "#fff" },
         });
-
         // One place: a circle in its level's colour.
         m.addLayer({
           id: "place",
@@ -96,26 +117,47 @@ export function PublicMap({ places, selected }: Props) {
           },
         });
 
-        m.on("click", "clusters", async (e) => {
-          const feature = e.features?.[0];
-          if (!feature) return;
-          const source = m.getSource("places") as GeoJSONSource;
-          const zoom = await source.getClusterExpansionZoom(feature.properties.cluster_id);
-          m.easeTo({ center: (feature.geometry as GeoJSON.Point).coordinates as [number, number], zoom });
+        // One click handler for everything, so our markers always win over the icons under them.
+        m.on("click", async (e: MapMouseEvent) => {
+          popup?.remove();
+          const near = (layers: string[]) =>
+            m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
+
+          const cluster = near(["clusters"])[0];
+          if (cluster) {
+            const source = m.getSource("places") as GeoJSONSource;
+            const zoom = await source.getClusterExpansionZoom(cluster.properties.cluster_id);
+            m.easeTo({ center: (cluster.geometry as GeoJSON.Point).coordinates as [number, number], zoom });
+            return;
+          }
+          const marker = near(["place"])[0];
+          if (marker) return open(marker.properties.id);
+
+          const icon = near(iconLayers)[0];
+          if (!icon) return;
+          const id = await placeForMapIcon(icon.id);
+          if (id) return open(id);
+          // A bus stop, an office, an ATM… or a hidden place: say so instead of doing nothing.
+          popup = new maplibregl.Popup({ closeButton: false, offset: 12 })
+            .setLngLat(e.lngLat)
+            .setText(latest.current.t("This place isn't on the map yet."))
+            .addTo(m);
         });
-        m.on("click", "place", (e) => {
-          const id = e.features?.[0]?.properties.id;
-          // Same page with ?place=: the map stays as it is, the panel opens.
-          if (id) router.push(`/?place=${id}`, { scroll: false });
-        });
-        for (const layer of ["clusters", "place"]) {
+
+        for (const layer of ["clusters", "place", ...iconLayers]) {
           m.on("mouseenter", layer, () => (m.getCanvas().style.cursor = "pointer"));
           m.on("mouseleave", layer, () => (m.getCanvas().style.cursor = ""));
         }
       });
+
+      // Same page with ?place=: the map stays as it is, the panel opens.
+      function open(id: string) {
+        router.push(`/?place=${id}`, { scroll: false });
+      }
     })();
     return () => {
       cancelled = true;
+      popup?.remove();
       map.current?.remove();
       map.current = null;
     };
@@ -125,13 +167,15 @@ export function PublicMap({ places, selected }: Props) {
 
   // New marker data (e.g. after a language switch re-renders the page).
   useEffect(() => {
-    const source = map.current?.getSource("places") as GeoJSONSource | undefined;
-    source?.setData(toGeoJson(places));
+    (map.current?.getSource("places") as GeoJSONSource | undefined)?.setData(toGeoJson(places));
   }, [places]);
 
-  // Opening a place from somewhere else (later: search) moves the map to it.
+  // Another place opened (marker, icon or search): ring it and move the map to it.
   useEffect(() => {
-    if (selected && map.current) map.current.easeTo({ center: [selected.lng, selected.lat], zoom: Math.max(map.current.getZoom(), 16) });
+    const m = map.current;
+    if (!m) return;
+    (m.getSource("selected") as GeoJSONSource | undefined)?.setData(ringData(selected ?? null));
+    if (selected) m.easeTo({ center: [selected.lng, selected.lat], zoom: Math.max(m.getZoom(), 16) });
   }, [selected?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Two boxes: MapLibre's stylesheet makes the map box `position: relative`, so the outer
@@ -151,5 +195,12 @@ function toGeoJson(places: MapPlace[]): GeoJSON.FeatureCollection<GeoJSON.Point>
       geometry: { type: "Point", coordinates: [p.lng, p.lat] },
       properties: { id: p.id, name: p.name, level: p.level },
     })),
+  };
+}
+
+function ringData(selected: Selected | null): GeoJSON.FeatureCollection<GeoJSON.Point> {
+  return {
+    type: "FeatureCollection",
+    features: selected ? [{ type: "Feature", geometry: { type: "Point", coordinates: [selected.lng, selected.lat] }, properties: {} }] : [],
   };
 }

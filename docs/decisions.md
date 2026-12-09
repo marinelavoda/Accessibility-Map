@@ -75,7 +75,16 @@ Add new decisions at the top of the relevant section with a date.
   over the map (`/?place=<id>`; a sheet at the bottom on phones) so the map stays put; `/places/<id>` shows the
   same place on its own page for sharing. Hidden, gone and unknown places are "not found". "Directions" opens
   Google Maps directions to the coordinates (opens the phone's maps app). Unrated places say so, without an
-  "assess" button until the submission form exists. Not yet: tapping base-map labels, search, filters, photos.
+  "assess" button until the submission form exists. Not yet: filters, photos.
+- **Tapping a base-map icon (2026-12-10):** OpenFreeMap's place icons carry the OSM ID (feature ID = OSM ID × 10 +
+  1 node / 2 way / 3 relation; `src/lib/map-feature-id.ts`), so a tap finds the exact place by
+  `(osm_type, osm_id)`, no name/location guessing. Measured on central Chișinău: 74% of named icons match an
+  imported place; the rest are mostly bus stops, ATMs, offices and artworks (not imported). No match, or a hidden
+  place: a small bubble "This place isn't on the map yet." Our coloured markers win over icons under them. The
+  open place gets a dark ring, so unrated places opened from search can be seen.
+- **Map search (2026-12-10):** a search box over the map, suggestions after 2 letters (up to 8, best match first,
+  active places only, rated or not), same search index and rules as the dashboard (`toSearchQuery`). Keyboard
+  and screen-reader friendly (ARIA combobox). Searches are not recorded yet (`search_events` comes later).
 - Directions: open the phone's own maps app.
 
 ## Users and roles
