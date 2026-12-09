@@ -41,6 +41,9 @@ export default async function NoAccessPage() {
             <Link href="/" className="underline">
               {t("Go to the public map")}
             </Link>
+            <Link href="/account" className="underline">
+              {t("My account")}
+            </Link>
           </div>
           <SignOutButton />
         </CardContent>

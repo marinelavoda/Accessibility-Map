@@ -6,9 +6,11 @@ import { LangToggle } from "@/components/lang-toggle";
 import { PlaceDetails } from "@/components/place-details";
 import { PlaceSearch } from "@/components/place-search";
 import { PublicMap } from "@/components/public-map";
+import { signInLink } from "@/lib/after-sign-in";
 import { LEVEL_COLOR, LEVEL_LABEL, type Level } from "@/lib/level-style";
 import { getPublicPlace, listMapPlaces } from "@/server/public-places";
 import { getT } from "@/server/lang";
+import { getCurrentUser } from "@/server/require-role";
 
 // Read the database on every request instead of building the page once at deploy time.
 export const dynamic = "force-dynamic";
@@ -16,16 +18,30 @@ export const dynamic = "force-dynamic";
 export default async function Home({ searchParams }: { searchParams: Promise<{ place?: string }> }) {
   const t = await getT();
   const { place: placeId } = await searchParams;
-  const [places, place] = await Promise.all([listMapPlaces(), placeId ? getPublicPlace(placeId) : null]);
+  const [places, place, user] = await Promise.all([listMapPlaces(), placeId ? getPublicPlace(placeId) : null, getCurrentUser()]);
 
   return (
     <div className="flex h-dvh flex-col font-sans">
       <header className="z-10 flex items-center gap-3 border-b bg-white px-4 py-2">
         <h1 className="text-lg font-semibold tracking-tight">Harta Accesibilității</h1>
         <LangToggle className="ml-auto flex gap-1" />
-        <Link href="/dashboard" className="text-sm text-zinc-600 underline">
-          {t("Staff sign-in")}
-        </Link>
+        {/* Visitor: sign in. Signed in: my account (and the dashboard for staff). */}
+        <nav className="flex items-center gap-3 text-sm">
+          {user && user.role !== "user" && (
+            <Link href="/dashboard" className="text-zinc-600 underline">
+              {t("Staff dashboard")}
+            </Link>
+          )}
+          {user ? (
+            <Link href="/account" className="font-medium underline">
+              {t("My account")}
+            </Link>
+          ) : (
+            <Link href={signInLink(placeId ? `/?place=${placeId}` : "/")} className="font-medium underline">
+              {t("Sign in")}
+            </Link>
+          )}
+        </nav>
       </header>
 
       <main className="relative flex-1">

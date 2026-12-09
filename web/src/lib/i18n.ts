@@ -94,7 +94,6 @@ const RO: Record<string, string> = {
   // --- Sign-in / sign-up ---
   "Sign in": "Autentificare",
   "Create an account": "Creează un cont",
-  "Harta Accesibilității — staff dashboard": "Harta Accesibilității — panoul echipei",
   Email: "E-mail",
   Password: "Parolă",
   "At least 10 characters.": "Cel puțin 10 caractere.",
@@ -453,7 +452,6 @@ const RO: Record<string, string> = {
   "Older changes": "Modificări mai vechi",
 
   // --- Public website: map and place page ---
-  "Staff sign-in": "Autentificare echipă",
   "Map of places in Chișinău": "Harta locurilor din Chișinău",
   Legend: "Legendă",
   "Other places: not yet rated": "Celelalte locuri: neevaluate încă",
@@ -470,6 +468,24 @@ const RO: Record<string, string> = {
   "Search for a place": "Caută un loc",
   "Search: pharmacy, hospital, street…": "Caută: farmacie, spital, stradă…",
   "No places found.": "Nu am găsit niciun loc.",
+
+  // --- Public website: account ---
+  "← Back to the map": "← Înapoi la hartă",
+  "My account": "Contul meu",
+  "My assessments": "Evaluările mele",
+  "Soon you'll be able to assess places from the map and follow your assessments here.":
+    "În curând veți putea evalua locuri direct de pe hartă și urmări aici evaluările trimise.",
+  "Delete my account": "Șterge contul meu",
+  "Your name and email are removed and you're signed out everywhere. Assessments you sent stay on the map, without your name. This can't be undone.":
+    "Numele și adresa de email vor fi șterse, iar contul va fi deconectat peste tot. Evaluările trimise rămân pe hartă, fără numele dumneavoastră. Acțiunea nu poate fi anulată.",
+  "To confirm, type your email: {email}": "Pentru confirmare, scrieți adresa de email: {email}",
+  "Type your email exactly as shown to confirm.": "Scrieți adresa de email exact cum apare mai sus, pentru confirmare.",
+  "You're the only admin. Make someone else admin first, so MOTIVAȚIE can still manage the app.":
+    "Sunteți singurul administrator. Numiți mai întâi pe altcineva administrator, ca MOTIVAȚIE să poată gestiona în continuare aplicația.",
+  "Your account has been deleted": "Contul a fost șters",
+  "Your name and email were removed. Thank you for helping make Chișinău easier to get around.":
+    "Numele și adresa de email au fost șterse. Vă mulțumim că ați contribuit la un Chișinău mai accesibil.",
+  "Go to the map": "Mergi la hartă",
 };
 
 /**

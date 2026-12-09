@@ -141,3 +141,6 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
   `findPlaceByOsm`, `searchPublicPlaces`): active places, and the current assessment only when the place has a
   published level (hard rule 2). The map calls the server through `src/app/actions.ts`: public server actions,
   deliberately without `requireRole()` because they only read public data; every input is checked.
+- Signing in: the sign-in/sign-up pages redirect once a session exists (`landingPageFor` in
+  `src/lib/after-sign-in.ts`), so the form only refreshes the page. Link to sign-in with `signInLink(page)` to
+  come back afterwards; `safeNext` refuses addresses outside this site. Account deletion: `src/server/account.ts`.

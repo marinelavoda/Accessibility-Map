@@ -106,6 +106,14 @@ Add new decisions at the top of the relevant section with a date.
 - Who submitted and who approved is recorded internally; **never shown publicly**. Imported
   MOTIVAȚIE assessments have no assessor.
 - **Account deletion:** personal data wiped (`deleted_at` set), approved contributions kept.
+  Built 2026-12-10 on "My account" (`/account`): the person types their email to confirm; name becomes
+  "Cont șters", email `deleted-<id>@deleted.invalid`, role `user`, `deleted_at` set; sign-ins (password, Google
+  link), sessions and verifications are deleted, in one batch with a `change_log` row that records only that the
+  account was deleted (not the old name or email). All submissions stay. **The last admin can't delete their
+  account** (checked again inside the batch). Email verification and password reset wait for an email service.
+- **After sign-in (2026-12-10):** back to the page that asked (`?next=`, only pages on this site), otherwise staff
+  to the dashboard and users to the map. The map's header shows "Sign in", or "My account" (+ "Staff dashboard"
+  for staff).
 
 ## Submissions and review
 

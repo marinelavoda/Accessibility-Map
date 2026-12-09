@@ -1,12 +1,13 @@
 "use client";
 
 // The sign-in and sign-up form. It runs in the browser and calls Better Auth's
-// endpoints (/api/auth/...) through authClient. After success it goes to the
-// dashboard, where requireRole() decides whether this person may see it.
+// endpoints (/api/auth/...) through authClient. After success it reloads the page, which
+// (now signed in) sends the person on: see src/app/sign-in/page.tsx.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { signInLink } from "@/lib/after-sign-in";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +19,8 @@ import { LangToggle } from "./lang-toggle";
 
 type Mode = "sign-in" | "sign-up";
 
-export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: boolean }) {
+/** `next`: the page to come back to afterwards (already checked by safeNext), if any. */
+export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnabled: boolean; next: string | null }) {
   const t = useT();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -42,14 +44,14 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
       setError(error.message ?? t("Something went wrong. Please try again."));
       return;
     }
-    router.push("/dashboard");
+    // The page re-runs on the server, sees the session and redirects (map, dashboard or ?next=).
     router.refresh();
   }
 
   async function signInWithGoogle() {
     setBusy(true);
-    // Leaves the site for Google's page, then comes back to /dashboard.
-    await authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" });
+    // Leaves the site for Google's page, then comes back to this page, which sends the person on.
+    await authClient.signIn.social({ provider: "google", callbackURL: signInLink(next ?? "/") });
   }
 
   const isSignUp = mode === "sign-up";
@@ -60,7 +62,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
           <CardTitle className="text-xl">{isSignUp ? t("Create an account") : t("Sign in")}</CardTitle>
           <LangToggle className="flex gap-1" />
         </div>
-        <CardDescription>{t("Harta Accesibilității — staff dashboard")}</CardDescription>
+        <CardDescription>Harta Accesibilității</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={onSubmit} className="space-y-4">
@@ -112,13 +114,18 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
         <p className="text-center text-sm text-muted-foreground">
           {isSignUp ? (
             <>
-              {t("Already have an account?")} <Link href="/sign-in" className="underline">{t("Sign in")}</Link>
+              {t("Already have an account?")} <Link href={signInLink(next ?? "/", "sign-in")} className="underline">{t("Sign in")}</Link>
             </>
           ) : (
             <>
-              {t("No account yet?")} <Link href="/sign-up" className="underline">{t("Create one")}</Link>
+              {t("No account yet?")} <Link href={signInLink(next ?? "/", "sign-up")} className="underline">{t("Create one")}</Link>
             </>
           )}
+        </p>
+        <p className="text-center text-sm">
+          <Link href="/" className="text-muted-foreground underline">
+            {t("← Back to the map")}
+          </Link>
         </p>
       </CardContent>
     </Card>
