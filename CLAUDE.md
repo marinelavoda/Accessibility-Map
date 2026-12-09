@@ -133,3 +133,9 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
   `scripts/osm-import.mts`. Categories come from the `categories.osm_tags` column, so changing a category's tags
   changes what the next import brings in. The SQL file runs statement by statement (too big for one batch):
   if a run stops halfway, run it again. Overpass is often "at capacity": the script retries and uses a mirror.
+- The public map (`src/components/public-map.tsx`) loads MapLibre inside `useEffect`, so it never reaches the
+  server bundle. MapLibre 6 needs its worker file served by the site: `scripts/copy-map-worker.mts` copies it to
+  `public/maplibre-gl-worker.mjs` before `npm run dev` and `npm run build` (not committed). MapLibre's CSS makes
+  the map box `position: relative`; it sits inside an absolutely positioned box to fill the page.
+- Public pages read only through `src/server/public-places.ts` (`listMapPlaces`, `getPublicPlace`): active
+  places, and the current assessment only when the place has a published level (hard rule 2).

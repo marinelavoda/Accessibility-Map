@@ -2,7 +2,7 @@
 // active places, and for places with a published level, their current (approved) assessment.
 // Pending, rejected and hidden data never leaves this file.
 
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   answers,
@@ -17,6 +17,11 @@ import {
   type Translated,
 } from "@/db/schema";
 
+export type Level = NonNullable<(typeof places.$inferSelect)["publishedLevel"]>;
+
+/** One coloured marker on the map. Unrated places aren't sent: the base map shows them. */
+export type MapPlace = { id: string; name: string; lat: number; lng: number; level: Level };
+
 export type PublicCriterion = {
   name: Translated;
   level: (typeof criterionResults.$inferSelect)["level"];
@@ -28,56 +33,70 @@ export type PublicCriterion = {
 export type PublicPlace = {
   id: string;
   name: string;
+  otherNames: string[] | null;
   address: string | null;
   category: Translated;
-  level: (typeof places.$inferSelect)["publishedLevel"];
+  lat: number;
+  lng: number;
+  /** Empty = "Not yet rated". */
+  level: Level | null;
   hasDesignatedParking: boolean | null;
   lastVerifiedAt: Date | null;
   criteria: PublicCriterion[];
 };
 
-/** Conditions shared by every query below: only the current assessment of a published, active place. */
-const publishedCurrentAssessment = and(
-  eq(assessments.isCurrent, true),
-  eq(places.status, "active"),
-  isNotNull(places.publishedLevel),
-);
+/** Every active place with a published level: the map's coloured markers. */
+export async function listMapPlaces(): Promise<MapPlace[]> {
+  const rows = await getDb()
+    .select({ id: places.id, name: places.name, lat: places.lat, lng: places.lng, level: places.publishedLevel })
+    .from(places)
+    .where(and(eq(places.status, "active"), isNotNull(places.publishedLevel)));
+  return rows.map((r) => ({ ...r, level: r.level! }));
+}
 
-export async function listPublicPlaces(): Promise<PublicPlace[]> {
+/** One active place with its published assessment, or null (missing, hidden or gone from OpenStreetMap). */
+export async function getPublicPlace(placeId: string): Promise<PublicPlace | null> {
   const db = getDb();
 
-  // 1. Every active place: rated ones first, then alphabetical.
-  const placeRows = await db
+  // Run outside a batch: places.name and categories.name share a column name (see CLAUDE.md).
+  const [place] = await db
     .select({
       id: places.id,
       name: places.name,
+      otherNames: places.otherNames,
       address: places.address,
       category: categories.name,
+      lat: places.lat,
+      lng: places.lng,
       level: places.publishedLevel,
       hasDesignatedParking: places.hasDesignatedParking,
       lastVerifiedAt: places.lastVerifiedAt,
     })
     .from(places)
     .innerJoin(categories, eq(categories.id, places.categoryId))
-    .where(eq(places.status, "active"))
-    .orderBy(sql`${places.publishedLevel} IS NULL`, asc(places.name));
+    .where(and(eq(places.id, placeId), eq(places.status, "active")));
+  if (!place) return null;
+  // No published level: show nothing of any assessment, approved or not.
+  if (!place.level) return { ...place, criteria: [] };
 
-  // 2. The criterion results of published places' current assessments.
+  // Only the current (approved) assessment of this published, active place.
+  const current = and(
+    eq(assessments.placeId, placeId),
+    eq(assessments.isCurrent, true),
+    eq(places.status, "active"),
+    isNotNull(places.publishedLevel),
+  );
+
   const resultRows = await db
-    .select({
-      resultId: criterionResults.id,
-      placeId: assessments.placeId,
-      name: criteria.name,
-      level: criterionResults.level,
-    })
+    .select({ resultId: criterionResults.id, name: criteria.name, level: criterionResults.level })
     .from(criterionResults)
     .innerJoin(assessments, eq(assessments.id, criterionResults.assessmentId))
     .innerJoin(places, eq(places.id, assessments.placeId))
     .innerJoin(criteria, eq(criteria.id, criterionResults.criterionId))
-    .where(publishedCurrentAssessment)
+    .where(current)
     .orderBy(asc(criteria.displayOrder));
 
-  // 3. The answers behind those results (imported assessments may have none).
+  // The answers behind those results (imported assessments may have none).
   const answerRows = await db
     .select({
       resultId: answers.criterionResultId,
@@ -91,25 +110,24 @@ export async function listPublicPlaces(): Promise<PublicPlace[]> {
     .innerJoin(criterionResults, eq(criterionResults.id, answers.criterionResultId))
     .innerJoin(assessments, eq(assessments.id, criterionResults.assessmentId))
     .innerJoin(places, eq(places.id, assessments.placeId))
-    .where(publishedCurrentAssessment);
+    .where(current);
 
-  // Put the pieces together.
-  const criteriaByResult = new Map<string, PublicCriterion>();
-  const criteriaByPlace = new Map<string, PublicCriterion[]>();
+  const byResult = new Map<string, PublicCriterion>();
+  const list: PublicCriterion[] = [];
   for (const r of resultRows) {
     const criterion: PublicCriterion = { name: r.name, level: r.level, details: [] };
-    criteriaByResult.set(r.resultId, criterion);
-    criteriaByPlace.set(r.placeId, [...(criteriaByPlace.get(r.placeId) ?? []), criterion]);
+    byResult.set(r.resultId, criterion);
+    list.push(criterion);
   }
   for (const a of answerRows) {
-    const criterion = criteriaByResult.get(a.resultId);
+    const criterion = byResult.get(a.resultId);
     if (!criterion) continue;
     if (a.questionType === "text") criterion.notes = String(a.value);
     else if (a.isMain) criterion.answer = optionLabel(a.options, a.value);
     else criterion.details = toList(a.value).map((code) => optionLabel(a.options, code));
   }
 
-  return placeRows.map((p) => ({ ...p, criteria: criteriaByPlace.get(p.id) ?? [] }));
+  return { ...place, criteria: list };
 }
 
 /** Turns an option code like "not_needed" into its label, falling back to the code itself. */

@@ -450,6 +450,21 @@ const RO: Record<string, string> = {
   "More changes": "Mai multe modificări",
   "Back to newest": "Înapoi la cele mai noi",
   "Older changes": "Modificări mai vechi",
+
+  // --- Public website: map and place page ---
+  "Staff sign-in": "Autentificare echipă",
+  "Map of places in Chișinău": "Harta locurilor din Chișinău",
+  Legend: "Legendă",
+  "Other places: not yet rated": "Celelalte locuri: neevaluate încă",
+  Close: "Închide",
+  "Link to this place": "Link către acest loc",
+  "Show on the map": "Arată pe hartă",
+  Directions: "Cum ajung",
+  OK: "Accesibil",
+  Partly: "Parțial",
+  Barrier: "Obstacol",
+  "Nobody has assessed this place yet. Soon you'll be able to send an assessment yourself.":
+    "Nimeni nu a evaluat încă acest loc. În curând veți putea trimite chiar dumneavoastră o evaluare.",
 };
 
 /**

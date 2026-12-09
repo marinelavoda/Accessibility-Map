@@ -1,115 +1,69 @@
+// The public website's home: the map. A place opens in a panel over the map (?place=<id>),
+// so the map stays where it is; /places/<id> shows the same place on its own page (for sharing).
+
 import Link from "next/link";
-import { listPublicPlaces, type PublicCriterion, type PublicPlace } from "@/server/public-places";
+import { LangToggle } from "@/components/lang-toggle";
+import { PlaceDetails } from "@/components/place-details";
+import { PublicMap } from "@/components/public-map";
+import { LEVEL_COLOR, LEVEL_LABEL, type Level } from "@/lib/level-style";
+import { getPublicPlace, listMapPlaces } from "@/server/public-places";
+import { getT } from "@/server/lang";
 
 // Read the database on every request instead of building the page once at deploy time.
 export const dynamic = "force-dynamic";
 
-const LEVEL_STYLE: Record<NonNullable<PublicPlace["level"]>, { label: string; className: string }> = {
-  accessible: { label: "Accessible", className: "bg-green-100 text-green-900 ring-green-600/30" },
-  partial: { label: "Partially accessible", className: "bg-amber-100 text-amber-900 ring-amber-600/30" },
-  inaccessible: { label: "Inaccessible", className: "bg-red-100 text-red-900 ring-red-600/30" },
-};
-
-const CRITERION_MARK: Record<PublicCriterion["level"], { mark: string; label: string; className: string }> = {
-  accessible: { mark: "✓", label: "OK", className: "text-green-700" },
-  partial: { mark: "~", label: "Partly", className: "text-amber-700" },
-  inaccessible: { mark: "✗", label: "Barrier", className: "text-red-700" },
-  not_applicable: { mark: "–", label: "Not applicable", className: "text-zinc-500" },
-};
-
-export default async function Home() {
-  const allPlaces = await listPublicPlaces();
-  const rated = allPlaces.filter((p) => p.level);
-  const unrated = allPlaces.filter((p) => !p.level);
+export default async function Home({ searchParams }: { searchParams: Promise<{ place?: string }> }) {
+  const t = await getT();
+  const { place: placeId } = await searchParams;
+  const [places, place] = await Promise.all([listMapPlaces(), placeId ? getPublicPlace(placeId) : null]);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 font-sans">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Harta Accesibilității</h1>
-          <p className="mt-1 text-zinc-600">Verified accessibility information for places in Chișinău.</p>
-        </div>
+    <div className="flex h-dvh flex-col font-sans">
+      <header className="z-10 flex items-center gap-3 border-b bg-white px-4 py-2">
+        <h1 className="text-lg font-semibold tracking-tight">Harta Accesibilității</h1>
+        <LangToggle className="ml-auto flex gap-1" />
         <Link href="/dashboard" className="text-sm text-zinc-600 underline">
-          Staff sign-in
+          {t("Staff sign-in")}
         </Link>
       </header>
 
-      <p role="note" className="mb-8 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-        <strong>Sample data for testing.</strong> The places are real, but every rating below is invented and is
-        not a real assessment by MOTIVAȚIE.
-      </p>
+      <main className="relative flex-1">
+        <PublicMap places={places} selected={place ? { id: place.id, lat: place.lat, lng: place.lng } : null} />
 
-      <section aria-labelledby="rated-heading" className="mb-10">
-        <h2 id="rated-heading" className="mb-4 text-xl font-semibold">
-          Rated places ({rated.length})
-        </h2>
-        <ul className="space-y-4">
-          {rated.map((place) => (
-            <li key={place.id}>
-              <RatedPlace place={place} />
-            </li>
-          ))}
-        </ul>
-      </section>
+        <Legend t={t} />
 
-      <section aria-labelledby="unrated-heading">
-        <h2 id="unrated-heading" className="mb-1 text-xl font-semibold">
-          Not yet rated ({unrated.length})
-        </h2>
-        <p className="mb-4 text-sm text-zinc-600">No verified assessment has been published for these places yet.</p>
-        <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200">
-          {unrated.map((place) => (
-            <li key={place.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
-              <span className="font-medium">{place.name}</span>
-              <span className="text-sm text-zinc-500">{place.category.en}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+        {place && (
+          // Phone: a sheet over the bottom of the map. Wider screens: a panel on the right.
+          <aside
+            aria-label={place.name}
+            className="absolute inset-x-0 bottom-0 z-10 max-h-[60%] overflow-y-auto rounded-t-2xl bg-white p-4 shadow-2xl md:inset-y-3 md:right-3 md:left-auto md:max-h-none md:w-96 md:rounded-2xl"
+          >
+            <Link href="/" scroll={false} aria-label={t("Close")} className="float-right -mt-1 rounded-full px-2 text-2xl leading-none text-zinc-500 hover:bg-zinc-100">
+              ×
+            </Link>
+            <PlaceDetails place={place} t={t} />
+            <p className="mt-4 text-xs">
+              <Link href={`/places/${place.id}`} className="text-zinc-600 underline">
+                {t("Link to this place")}
+              </Link>
+            </p>
+          </aside>
+        )}
+      </main>
+    </div>
   );
 }
 
-function RatedPlace({ place }: { place: PublicPlace }) {
-  const level = LEVEL_STYLE[place.level!];
+function Legend({ t }: { t: Awaited<ReturnType<typeof getT>> }) {
   return (
-    <article className="rounded-lg border border-zinc-200 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="text-lg font-semibold">{place.name}</h3>
-          <p className="text-sm text-zinc-500">
-            {place.category.en}
-            {place.address ? ` · ${place.address}` : ""}
-          </p>
-        </div>
-        <span className={`rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset ${level.className}`}>
-          {level.label}
-        </span>
-      </div>
-
-      <ul className="mt-4 space-y-2 text-sm">
-        {place.criteria.map((c) => {
-          const mark = CRITERION_MARK[c.level];
-          return (
-            <li key={c.name.en} className="flex gap-2">
-              <span aria-hidden className={`w-4 shrink-0 font-bold ${mark.className}`}>
-                {mark.mark}
-              </span>
-              <span>
-                <span className="font-medium">{c.name.en}:</span> {c.answer ? c.answer.en : mark.label}
-                <span className="sr-only"> ({mark.label})</span>
-                {c.details.length > 0 && <span className="text-zinc-600"> — {c.details.map((d) => d.en).join(", ")}</span>}
-                {c.notes && <span className="block text-zinc-500 italic">“{c.notes}”</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      <p className="mt-4 text-xs text-zinc-500">
-        {place.hasDesignatedParking === false && "No designated parking · "}
-        {place.lastVerifiedAt && `Last verified ${place.lastVerifiedAt.toLocaleDateString("en-GB", { dateStyle: "long" })}`}
-      </p>
-    </article>
+    <ul className="absolute top-3 left-3 z-10 space-y-1 rounded-lg bg-white/95 px-3 py-2 text-xs shadow" aria-label={t("Legend")}>
+      {(Object.keys(LEVEL_LABEL) as Level[]).map((level) => (
+        <li key={level} className="flex items-center gap-2">
+          <span aria-hidden className="inline-block size-3 rounded-full ring-2 ring-white" style={{ background: LEVEL_COLOR[level] }} />
+          {t(LEVEL_LABEL[level])}
+        </li>
+      ))}
+      <li className="text-zinc-500">{t("Other places: not yet rated")}</li>
+    </ul>
   );
 }

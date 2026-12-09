@@ -68,6 +68,14 @@ Add new decisions at the top of the relevant section with a date.
 - **Search runs on our own database** (FTS5, ignores diacritics, includes `other_names` and, since
   2026-10-31, `address`) and finds every place, rated or not.
 - "Show unrated places" toggle (old PRD R6) dropped.
+- **Website map, first version (2026-12-10):** the home page `/` is a full-screen MapLibre map (`maplibre-gl`
+  6.19.0) of Chișinău with the coloured markers, clustered when zoomed out, and a legend. Tile provider:
+  **OpenFreeMap** ("liberty" style; free, no key, no usage limit; only one URL in `public-map.tsx` to change).
+  Labels show the local OSM name (Romanian) instead of the style's English names. A place opens in a panel
+  over the map (`/?place=<id>`; a sheet at the bottom on phones) so the map stays put; `/places/<id>` shows the
+  same place on its own page for sharing. Hidden, gone and unknown places are "not found". "Directions" opens
+  Google Maps directions to the coordinates (opens the phone's maps app). Unrated places say so, without an
+  "assess" button until the submission form exists. Not yet: tapping base-map labels, search, filters, photos.
 - Directions: open the phone's own maps app.
 
 ## Users and roles
@@ -168,7 +176,7 @@ Add new decisions at the top of the relevant section with a date.
 - [ ] MOTIVAȚIE: does their spreadsheet contain every answer or only levels? (affects migration)
 - [ ] MOTIVAȚIE: confirm the ramp + stairs reading, the 3 new answer options, and the door width for "wide".
 - [ ] MOTIVAȚIE: in old data, did "Ramp: No" sometimes mean "not needed"?
-- [ ] Choose a map tile provider (start free; the URL is swappable).
+- [x] Map tile provider: OpenFreeMap (2026-12-10). Self-hosted Protomaps on R2 is the fallback if it ever goes away.
 - [~] OpenStreetMap coverage test (2026-12-10, 30 well-known places, local import): found almost all
       (town hall, theatres, opera, circus, cathedral, hospitals, universities, museums, Parliament, ASP, malls).
       Not found: the Philharmonic, the railway station and the airport (other tags or outside the city
