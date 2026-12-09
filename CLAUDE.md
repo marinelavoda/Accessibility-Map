@@ -71,8 +71,8 @@ web/             Next.js app: public website pages + dashboard pages + /api rout
   drizzle/       migrations (generated; never edit an applied one)
   seed/          sample data for local development only
   test/          check_rules.py (database constraints), auth tests, access-check.sh
-  scripts/       make-admin
-scripts/         OSM import, MOTIVAȚIE migration (run with wrangler)
+  scripts/       make-admin, osm-import (OpenStreetMap import; run with wrangler)
+scripts/         MOTIVAȚIE migration (later)
 docs/            decisions, criteria, diagrams
 ```
 
@@ -91,10 +91,12 @@ Run these from `web/`. Node is installed with fnm: if `node`/`npm` isn't found, 
   or restart it afterwards: it keeps the deleted database file open)
 - `npm run db:check` — verify database constraints against the migrations (Python 3)
 - `npm test` — unit tests (roles, passwords, CSV export, change descriptions, scoring rules, approval plan,
-  place form checks, places list filters, overview limits, translations)
+  place form checks, places list filters, overview limits, translations, OpenStreetMap import)
 - `bash test/access-check.sh` — signs in as each sample role and checks which dashboard pages
   open (needs `npm run dev` running and the local sample data; local only)
 - `npm run make-admin -- <email> [--remote]` — make an existing account admin (first admin only)
+- `npm run osm:import [-- --remote] [--apply] [--fresh]` — import/refresh places of Chișinău from OpenStreetMap.
+  Without `--apply` it only prints what would change. The download is saved in `web/.osm-cache/` for 24 h.
 
 Local sign-in: after `npm run db:reset:local`, admin@example.com, reviewer@example.com and
 ana@example.com have the test password in `seed/dev-accounts.mts` (local database only).
@@ -127,3 +129,7 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
   `t("English text")`, which looks the Romanian up in `src/lib/i18n.ts` and falls back to English. Dates:
   `formatDate(date, t.lang)`. Database labels (`{ro, en}`): `t.pick(label)`. Counts: `t.n(3, "place")`.
   Error messages thrown on the server are English keys too; actions wrap them with `t(error.message)`.
+- The OpenStreetMap import: decisions in `src/lib/osm-import.ts` (pure, tested), network and SQL in
+  `scripts/osm-import.mts`. Categories come from the `categories.osm_tags` column, so changing a category's tags
+  changes what the next import brings in. The SQL file runs statement by statement (too big for one batch):
+  if a run stops halfway, run it again. Overpass is often "at capacity": the script retries and uses a mirror.

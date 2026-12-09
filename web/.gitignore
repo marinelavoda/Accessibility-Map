@@ -50,3 +50,6 @@ next-env.d.ts
 
 # test passwords for local sign-in (seed/dev-accounts.mts)
 /seed/dev-accounts.sql
+
+# OpenStreetMap downloads and generated import SQL (scripts/osm-import.mts)
+/.osm-cache/

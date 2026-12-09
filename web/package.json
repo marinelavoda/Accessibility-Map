@@ -17,6 +17,7 @@
     "db:reset:local": "rm -rf .wrangler/state/v3/d1 && npm run db:migrate:local && npm run db:seed:local",
     "db:check": "python3 test/check_rules.py",
     "make-admin": "node scripts/make-admin.mts",
+    "osm:import": "node scripts/osm-import.mts",
     "test": "node --test test/*.test.mts"
   },
   "dependencies": {

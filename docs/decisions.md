@@ -20,7 +20,18 @@ Add new decisions at the top of the relevant section with a date.
   sports, hotels, worship…), not street furniture (benches, bins, ATMs, parking spaces, bus stops).
   OSM tags are mapped to ~10–15 app categories.
 - **OSM refresh:** a place that disappears from OSM is kept and flagged `gone_from_osm` if it has
-  assessments; otherwise it is deleted.
+  assessments; otherwise it is deleted. A `gone_from_osm` place that reappears becomes active again; a
+  hidden place stays hidden.
+- **OSM import (2026-12-10):** `web/scripts/osm-import.mts`, run by hand (`npm run osm:import`), report first,
+  writes only with `--apply`. Area: the **city of Chișinău** only (OSM relation 1748490), not the whole
+  municipality (yet). A place matches the first category (in display order) whose `osm_tags` it has; "Other"
+  has no tags for the first run. Name: `name:ro`, else `name`; Russian, short, old and alternative names go to
+  other names. **When OSM differs from an admin's correction, the admin's correction is kept** (fields
+  found in `change_log` rows with a `changed_by`); the report lists them to fix on openstreetmap.org too.
+  Stops if the download is under 80% of the places already imported. First local run: 7,690 places
+  (4,382 shops).
+- **Sample data on the live site** (20 places, 10 invented assessments) is deleted before the first real
+  import (2026-12-10).
 - **Managing places (admins, 2026-10-31):**
   - **Add a missing place:** the admin searches an address with Nominatim (only when they press "Find",
     limited to Chișinău) or types the coordinates. If another place is within ~100 m, the admin must
@@ -158,12 +169,14 @@ Add new decisions at the top of the relevant section with a date.
 - [ ] MOTIVAȚIE: confirm the ramp + stairs reading, the 3 new answer options, and the door width for "wide".
 - [ ] MOTIVAȚIE: in old data, did "Ramp: No" sometimes mean "not needed"?
 - [ ] Choose a map tile provider (start free; the URL is swappable).
-- [ ] Run the 30-place OpenStreetMap coverage test.
+- [~] OpenStreetMap coverage test (2026-12-10, 30 well-known places, local import): found almost all
+      (town hall, theatres, opera, circus, cathedral, hospitals, universities, museums, Parliament, ASP, malls).
+      Not found: the Philharmonic, the railway station and the airport (other tags or outside the city
+      boundary). Still to do: the same check with 30 places MOTIVAȚIE names.
 - [ ] ODbL share-alike: check what applies to exports combining OSM and MOTIVAȚIE data.
 - [ ] Baseline review time per PDF submission (for the review-time success metric).
 - [x] Compare our Better Auth tables with Better Auth 1.7's core schema (checked by hand 2026-10-30: same columns).
-- [ ] OSM refresh script: when an admin has edited an OSM place's name or location, should the import
-      keep the admin's edit or take OpenStreetMap's? (Check the change log for admin edits before overwriting.)
+- [x] OSM refresh script: keep the admin's edit (decided 2026-12-10, see "OSM import").
 - [ ] Email service (for password reset, email verification and rejection emails) — not chosen yet.
 
 ## PRD sections known to be outdated
