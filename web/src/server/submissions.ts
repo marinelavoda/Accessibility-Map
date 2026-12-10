@@ -5,10 +5,12 @@
 // the rules' suggestion and change_log rows, all in ONE batch (hard rules 4 and 5). Nothing public
 // changes: only a reviewer's approval publishes (hard rule 3, see review.ts).
 
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { and, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { getDb } from "@/db";
-import { answers, assessments, changeLog, criterionResults, places, scoreSuggestions, submissions } from "@/db/schema";
+import { answers, assessments, changeLog, criterionResults, photos, places, scoreSuggestions, submissions } from "@/db/schema";
+import { detectPhotoType, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_CRITERION } from "@/lib/photo-rules";
 import type { Correction } from "./approval-plan";
 import { loadQuestionnaire, loadResults } from "./review";
 import { planSubmission, SubmissionError, type FormCriterion } from "./submission-plan";
@@ -50,7 +52,14 @@ export async function currentResults(placeId: string) {
   return current ? { id: current.id, results: await loadResults(current.id) } : null;
 }
 
-export async function submitAssessment(user: CurrentUser, placeId: string, input: Record<string, Correction>) {
+/**
+ * Saves a submission. `files` are the photos, per criterion code. They're checked (type from the
+ * file's content, size, count), stored in R2 first, then everything else goes to D1 in one batch;
+ * if that batch fails, the photos just stored are deleted again.
+ */
+export async function submitAssessment(
+  user: CurrentUser, placeId: string, input: Record<string, Correction>, files: Record<string, File[]>,
+) {
   const db = getDb();
 
   // --- Read everything first ---
@@ -76,12 +85,37 @@ export async function submitAssessment(user: CurrentUser, placeId: string, input
     current: current?.results ?? null,
     mandatory: questionnaire.filter((c) => c.isMandatory).map((c) => c.code),
     answers: input,
+    photoCounts: Object.fromEntries(Object.entries(files).map(([code, list]) => [code, list.length])),
   });
 
-  // --- Then save it in one batch ---
+  // --- Check the photo files themselves ---
   const now = new Date();
   const assessmentId = crypto.randomUUID();
   const submissionId = crypto.randomUUID();
+  const uploads: { key: string; body: Uint8Array; contentType: string; row: typeof photos.$inferInsert }[] = [];
+  for (const [code, list] of Object.entries(files)) {
+    if (list.length > MAX_PHOTOS_PER_CRITERION) throw new SubmissionError("At most 3 photos per criterion.");
+    for (const [index, file] of list.entries()) {
+      if (file.size === 0 || file.size > MAX_PHOTO_BYTES) throw new SubmissionError("Each photo can be at most 3 MB.");
+      const body = new Uint8Array(await file.arrayBuffer());
+      const type = detectPhotoType(body);
+      if (!type) throw new SubmissionError("Only photos (JPEG, PNG or WebP) can be added.");
+      const key = `submissions/${submissionId}/${code}-${index + 1}.${type.extension}`;
+      uploads.push({
+        key,
+        body,
+        contentType: type.contentType,
+        row: { criterionResultId: plan.resultIdByCode[code], r2Key: key, position: index + 1, uploadedBy: user.id, createdAt: now },
+      });
+    }
+  }
+
+  // --- Store the photos (private bucket; shown only through /photos/<id>, which checks access) ---
+  const bucket = getCloudflareContext().env.PHOTOS;
+  await Promise.all(uploads.map((u) => bucket.put(u.key, u.body, { httpMetadata: { contentType: u.contentType } })));
+  const removeUploads = () => Promise.all(uploads.map((u) => bucket.delete(u.key))).catch(() => undefined);
+
+  // --- Then save everything else in one batch ---
 
   // If a second click (or a second tab) saved a submission of this place at the same moment,
   // or the person went over the limit, table_name becomes NULL, the NOT NULL rule fails and D1
@@ -98,7 +132,7 @@ export async function submitAssessment(user: CurrentUser, placeId: string, input
       tableName: "assessments",
       recordId: assessmentId,
       action: "insert",
-      newRow: { place_id: placeId, origin: "user_submission", criteria: plan.criteria },
+      newRow: { place_id: placeId, origin: "user_submission", criteria: plan.criteria, photos: uploads.length },
       changedBy: user.id,
       changedAt: now,
     }),
@@ -107,6 +141,7 @@ export async function submitAssessment(user: CurrentUser, placeId: string, input
     statements.push(db.insert(criterionResults).values(part.map((r) => ({ ...r, assessmentId, createdAt: now }))));
   }
   for (const part of chunks(plan.answers, 4)) statements.push(db.insert(answers).values(part));
+  for (const part of chunks(uploads.map((u) => u.row), 6)) statements.push(db.insert(photos).values(part));
   statements.push(
     db.insert(submissions).values({
       id: submissionId,
@@ -138,6 +173,7 @@ export async function submitAssessment(user: CurrentUser, placeId: string, input
     await db.batch(statements as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
   } catch (error) {
     console.error("Submission batch failed", error);
+    await removeUploads(); // nothing was saved, so the photos would belong to nothing
     if (/constraint/i.test(String(error instanceof Error ? `${error.message} ${error.cause ?? ""}` : error))) {
       throw new SubmissionError("You already sent an assessment of this place. It's waiting for review.");
     }

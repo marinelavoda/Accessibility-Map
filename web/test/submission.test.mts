@@ -27,6 +27,7 @@ test("first assessment: only answered criteria are saved, levels come from the m
     criteria: CRITERIA,
     current: null,
     mandatory: MANDATORY,
+    photoCounts: { access_until_entering: 1 },
     answers: {
       access_until_entering: { main: "no", details: ["stairs"], notes: "  two steps " },
       ramp: { main: "not_needed" },
@@ -59,12 +60,12 @@ test("first assessment: only answered criteria are saved, levels come from the m
 });
 
 test("nothing answered -> refused", () => {
-  assert.throws(() => planSubmission({ criteria: CRITERIA, current: null, mandatory: MANDATORY, answers: {}, newId }), SubmissionError);
+  assert.throws(() => planSubmission({ criteria: CRITERIA, current: null, mandatory: MANDATORY, photoCounts: {}, answers: {}, newId }), SubmissionError);
 });
 
 test("answers are checked against the questions", () => {
   const bad = (answers: Record<string, { main?: string; details?: string[]; notes?: string }>) =>
-    assert.throws(() => planSubmission({ criteria: CRITERIA, current: null, mandatory: MANDATORY, answers, newId }), SubmissionError);
+    assert.throws(() => planSubmission({ criteria: CRITERIA, current: null, mandatory: MANDATORY, photoCounts: { ramp: 1, access_until_entering: 1, adapted_toilet: 1 }, answers, newId }), SubmissionError);
   bad({ ramp: { main: "maybe" } }); // not one of the options
   bad({ ramp: { details: [] } }); // no main answer
   bad({ access_until_entering: { main: "no", details: ["lava"] } }); // unknown checkbox
@@ -95,6 +96,7 @@ test("update: criteria answered exactly as they are now are dropped", () => {
     criteria: CRITERIA,
     current,
     mandatory: MANDATORY,
+    photoCounts: { entrance_doors: 1 },
     answers: { ramp: { main: "yes" }, entrance_doors: { main: "no" } },
     newId,
   });
@@ -105,7 +107,49 @@ test("update: criteria answered exactly as they are now are dropped", () => {
 
   // Only unchanged answers -> nothing to send.
   assert.throws(
-    () => planSubmission({ criteria: CRITERIA, current, mandatory: MANDATORY, answers: { ramp: { main: "yes" } }, newId }),
+    () => planSubmission({ criteria: CRITERIA, current, mandatory: MANDATORY, photoCounts: {}, answers: { ramp: { main: "yes" } }, newId }),
     SubmissionError,
   );
+});
+
+test("photos: needed for real answers, not for 'not needed'; at most 3; only for criteria being sent", () => {
+  const plan = (answers: Record<string, { main: string }>, photoCounts: Record<string, number>) =>
+    planSubmission({ criteria: CRITERIA, current: null, mandatory: MANDATORY, answers, photoCounts, newId });
+
+  assert.throws(() => plan({ entrance_doors: { main: "yes" } }, {}), /at least one photo/);
+  assert.throws(() => plan({ entrance_doors: { main: "yes" } }, { entrance_doors: 4 }), /At most 3/);
+  assert.throws(() => plan({ entrance_doors: { main: "yes" } }, { entrance_doors: 1, ramp: 1 }), /didn't change/);
+  // "Not needed" needs no photo (one is still allowed).
+  assert.doesNotThrow(() => plan({ ramp: { main: "not_needed" } }, {}));
+  assert.doesNotThrow(() => plan({ ramp: { main: "not_needed" } }, { ramp: 1 }));
+
+  const ok = plan({ entrance_doors: { main: "no" } }, { entrance_doors: 3 });
+  assert.equal(ok.resultIdByCode.entrance_doors, ok.results[0].id);
+});
+
+test("photo files are recognised by their content, not their name", async () => {
+  const { detectPhotoType } = await import("../src/lib/photo-rules.ts");
+  assert.equal(detectPhotoType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]))?.contentType, "image/jpeg");
+  assert.equal(detectPhotoType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))?.extension, "png");
+  const webp = new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ");
+  assert.equal(detectPhotoType(webp)?.contentType, "image/webp");
+  assert.equal(detectPhotoType(new TextEncoder().encode("<html><script>")), null);
+  assert.equal(detectPhotoType(new TextEncoder().encode("%PDF-1.7")), null);
+});
+
+test("who may see a photo", async () => {
+  const { canSeePhoto } = await import("../src/lib/photo-rules.ts");
+  const pending = { isCurrent: false, isPublic: false, uploadedBy: "ana" };
+  const published = { isCurrent: true, isPublic: true, uploadedBy: "ana" };
+  const unpublishedPlace = { isCurrent: true, isPublic: false, uploadedBy: "ana" };
+
+  assert.equal(canSeePhoto(published, null), true); // anyone
+  assert.equal(canSeePhoto(pending, null), false); // a visitor never sees pending photos
+  assert.equal(canSeePhoto(unpublishedPlace, null), false); // nor those of a "Not yet rated" place
+  assert.equal(canSeePhoto(pending, { id: "bob", role: "user" }), false); // nor another user
+  assert.equal(canSeePhoto(pending, { id: "ana", role: "user" }), true); // the person who took it
+  assert.equal(canSeePhoto(pending, { id: "rev", role: "reviewer" }), true);
+  assert.equal(canSeePhoto(pending, { id: "adm", role: "admin" }), true);
+  // isPublic alone isn't enough: an old (no longer current) assessment's photo stays private.
+  assert.equal(canSeePhoto({ isCurrent: false, isPublic: true, uploadedBy: null }, null), false);
 });

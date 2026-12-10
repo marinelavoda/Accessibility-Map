@@ -163,7 +163,18 @@ Add new decisions at the top of the relevant section with a date.
 
 - **1 to 3 photos per assessed criterion**, required when the feature exists; none needed for
   "Not needed", "No public toilet" or "N/A".
-- Shrunk on the phone before upload (~1600 px wide). Uploaded straight to R2 with a signed URL.
+- Shrunk on the phone before upload (longest side 1600 px, JPEG; redrawing also drops the GPS location
+  hidden in phone photos).
+- **Photos go through our server, not signed links (2026-12-10).** They're sent together with the form
+  ("Send for review"); the server checks each one (JPEG/PNG/WebP read from the file's content, at most 3 MB,
+  1–3 per answered criterion), stores them in the private R2 bucket `harta-photos`
+  (`submissions/<submission id>/<criterion>-<n>.<ext>`), then saves the database batch; if the batch fails, the
+  photos are deleted again. Rejected: signed upload links straight to R2 (needs an R2 access key as two secrets,
+  one more library, browser-upload settings on the bucket, and a cleanup job for photos uploaded but never
+  submitted). Cost: on a weak connection the whole form is sent again.
+- **Viewing:** `/photos/<id>` checks who's asking for every photo: anyone for photos of the current assessment of
+  a published, active place; reviewers and admins for all; the person who took it for their own. Anything else
+  answers "not found".
 - Public only once their assessment is published. Users are asked not to photograph people;
   reviewers reject photos with recognizable people. Automatic face blurring is P1.
 

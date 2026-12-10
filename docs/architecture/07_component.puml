@@ -1,5 +1,7 @@
 @startuml 07_component
-' Harta Accesibilității — component diagram v0.7 (2026-11-01)
+' Harta Accesibilității — component diagram v0.8 (2026-12-10)
+' v0.8: photos go through the backend (no signed URLs): sent with the form, stored in R2 by the
+' backend, shown via /photos/<id>, which checks who may see each photo (decisions.md, "Photos").
 ' v0.7: public website (Next.js pages, P0) with the same features as the mobile app; it lives in
 ' the same Next.js app as the dashboard and calls the server code directly (the API is for the
 ' mobile app). 1 to 3 photos per criterion.
@@ -79,15 +81,12 @@ M_Place --> M_Client
 M_Form --> M_Client
 M_Acc --> M_Client
 M_Client --> B_Api : HTTPS (JSON)
-M_Client --> R2 : upload / view photos\n(signed URLs)
 
 ' ---------- public website ----------
 W_Map --> B_Authz : server-side calls\n(same app, no /api)
 W_Place --> B_Authz
 W_Form --> B_Authz
 W_Acc --> B_Authz
-W_Form --> R2 : upload photos\n(signed URLs)
-W_Place --> R2 : view photos\n(signed URLs)
 
 ' ---------- review dashboard ----------
 D_Overview --> B_Authz
@@ -95,7 +94,6 @@ D_Review --> B_Authz : server-side calls\n(same app)
 D_Places --> B_Authz
 D_Ops --> B_Authz
 D_Demand --> B_Authz
-D_Review --> R2 : view photos\n(signed URLs)
 
 ' ---------- inside the backend ----------
 B_Api --> B_Authz
@@ -111,7 +109,7 @@ B_Auth --> DB
 B_Svc --> DB : reads / writes
 B_Log --> DB
 B_Score --> DB
-B_Svc --> R2 : signs URLs
+B_Svc --> R2 : stores photos sent with a submission;\nserves them via /photos/<id> after\nchecking who may see each
 B_Cron --> R2 : deletes photos of\nrejected submissions
 
 ' ---------- external ----------

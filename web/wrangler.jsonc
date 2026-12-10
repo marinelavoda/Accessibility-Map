@@ -28,6 +28,14 @@
 			"migrations_dir": "drizzle"
 		}
 	],
+	// Photos people send with assessments. Private: the app reads it through /photos/<id>,
+	// which checks who is asking (src/app/photos/[id]/route.ts).
+	"r2_buckets": [
+		{
+			"binding": "PHOTOS",
+			"bucket_name": "harta-photos"
+		}
+	],
 	"vars": {
 		// Not secret. Locally, .dev.vars overrides it. Secrets (BETTER_AUTH_SECRET, GOOGLE_*)
 		// are set with `npx wrangler secret put <NAME>`, never written here.

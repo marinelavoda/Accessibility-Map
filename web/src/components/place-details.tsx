@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import type { T } from "@/lib/i18n";
 import { LEVEL_BADGE, LEVEL_LABEL } from "@/lib/level-style";
+import { PhotoThumbs } from "./photo-thumbs";
 import type { PublicCriterion, PublicPlace } from "@/server/public-places";
 
 const CRITERION_MARK: Record<PublicCriterion["level"], { mark: string; label: string; className: string }> = {
@@ -48,12 +49,17 @@ export function PlaceDetails({ place, t }: { place: PublicPlace; t: T }) {
                 <span aria-hidden className={`w-4 shrink-0 font-bold ${mark.className}`}>
                   {mark.mark}
                 </span>
-                <span>
+                <div className="min-w-0">
                   <span className="font-medium">{t.pick(c.name)}:</span> {c.answer ? t.pick(c.answer) : t(mark.label)}
                   <span className="sr-only"> ({t(mark.label)})</span>
                   {c.details.length > 0 && <span className="text-zinc-600"> — {c.details.map((d) => t.pick(d)).join(", ")}</span>}
                   {c.notes && <span className="block italic text-zinc-500">“{c.notes}”</span>}
-                </span>
+                  {c.photoIds.length > 0 && (
+                    <div className="mt-1">
+                      <PhotoThumbs ids={c.photoIds} size="sm" alt={(n) => t("Photo {n} for {name}", { n, name: t.pick(c.name) })} />
+                    </div>
+                  )}
+                </div>
               </li>
             );
           })}

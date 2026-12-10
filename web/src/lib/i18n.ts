@@ -170,8 +170,6 @@ const RO: Record<string, string> = {
   "(submitted)": "(trimis)",
   "(published)": "(publicat)",
   "No photos.": "Fără fotografii.",
-  "{photos} — viewing photos comes with photo storage (R2).":
-    "{photos} — vizualizarea fotografiilor vine odată cu stocarea foto (R2).",
   "Published now": "Publicat acum",
   "Level only: {level}": "Doar nivelul: {level}",
   "Not assessed yet.": "Neevaluat încă.",
@@ -513,6 +511,23 @@ const RO: Record<string, string> = {
   "Choose an answer for every criterion.": "Alegeți un răspuns pentru fiecare criteriu.",
   "Unknown checkbox answer.": "Răspuns necunoscut la o casetă de bifat.",
   "Notes can be at most 2000 characters.": "Notițele pot avea cel mult 2000 de caractere.",
+  "Photos (1 to 3). Please don't photograph people.": "Fotografii (1–3). Vă rugăm să nu fotografiați persoane.",
+  "Photo {n} for {name}": "Fotografia {n} pentru {name}",
+  "Remove photo {n} for {name}": "Șterge fotografia {n} pentru {name}",
+  "Preparing photo…": "Se pregătește fotografia…",
+  "Add photos": "Adaugă fotografii",
+  "Add another photo": "Adaugă încă o fotografie",
+  "This photo couldn't be read. Try another one, or take a new photo.":
+    "Fotografia nu a putut fi citită. Încercați alta sau faceți o fotografie nouă.",
+  "At most 3 photos per criterion.": "Cel mult 3 fotografii pentru un criteriu.",
+  "No photo yet": "Încă nicio fotografie",
+  "Add at least one photo, then press Done.": "Adăugați cel puțin o fotografie, apoi apăsați Gata.",
+  "Add photos to: {names}": "Adăugați fotografii la: {names}",
+  "Add at least one photo to every criterion you answered.": "Adăugați cel puțin o fotografie la fiecare criteriu completat.",
+  "Some photos belong to a criterion you didn't change. Remove them, or change that answer.":
+    "Unele fotografii țin de un criteriu pe care nu l-ați modificat. Ștergeți-le sau modificați răspunsul.",
+  "Each photo can be at most 3 MB.": "Fiecare fotografie poate avea cel mult 3 MB.",
+  "Only photos (JPEG, PNG or WebP) can be added.": "Se pot adăuga doar fotografii (JPEG, PNG sau WebP).",
 
   // --- Public website: account ---
   "← Back to the map": "← Înapoi la hartă",

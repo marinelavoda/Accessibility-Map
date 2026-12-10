@@ -24,8 +24,16 @@ export async function sendAssessment(_previous: SendState, form: FormData): Prom
     return { error: t("The answers couldn't be read. Reload the page and try again.") };
   }
 
+  // Photos arrive as files named "photo:<criterion code>" (see assess-form.tsx).
+  const files: Record<string, File[]> = Object.create(null); // no inherited keys like "__proto__"
+  for (const [name, value] of form.entries()) {
+    if (!name.startsWith("photo:") || typeof value === "string") continue;
+    const code = name.slice("photo:".length);
+    (files[code] ??= []).push(value);
+  }
+
   try {
-    await submitAssessment(user, placeId, answers);
+    await submitAssessment(user, placeId, answers, files);
   } catch (error) {
     if (error instanceof SubmissionError) return { error: t(error.message) };
     throw error;

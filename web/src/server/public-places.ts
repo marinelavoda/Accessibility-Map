@@ -12,6 +12,7 @@ import {
   categories,
   criteria,
   criterionResults,
+  photos,
   places,
   questions,
   type AnswerValue,
@@ -30,6 +31,7 @@ export type PublicCriterion = {
   answer?: Translated; // the main answer, e.g. "Not needed (step-free entrance)"
   details: Translated[]; // checkbox answers, e.g. barriers or ramp surface
   notes?: string;
+  photoIds: string[]; // shown through /photos/<id>
 };
 
 export type PublicPlace = {
@@ -148,7 +150,7 @@ export async function getPublicPlace(placeId: string): Promise<PublicPlace | nul
   const byResult = new Map<string, PublicCriterion>();
   const list: PublicCriterion[] = [];
   for (const r of resultRows) {
-    const criterion: PublicCriterion = { name: r.name, level: r.level, details: [] };
+    const criterion: PublicCriterion = { name: r.name, level: r.level, details: [], photoIds: [] };
     byResult.set(r.resultId, criterion);
     list.push(criterion);
   }
@@ -159,6 +161,17 @@ export async function getPublicPlace(placeId: string): Promise<PublicPlace | nul
     else if (a.isMain) criterion.answer = optionLabel(a.options, a.value);
     else criterion.details = toList(a.value).map((code) => optionLabel(a.options, code));
   }
+
+  // The photos of those results (same conditions: current assessment of a published, active place).
+  const photoRows = await db
+    .select({ id: photos.id, resultId: photos.criterionResultId })
+    .from(photos)
+    .innerJoin(criterionResults, eq(criterionResults.id, photos.criterionResultId))
+    .innerJoin(assessments, eq(assessments.id, criterionResults.assessmentId))
+    .innerJoin(places, eq(places.id, assessments.placeId))
+    .where(current)
+    .orderBy(asc(photos.position));
+  for (const p of photoRows) byResult.get(p.resultId)?.photoIds.push(p.id);
 
   return { ...place, criteria: list };
 }

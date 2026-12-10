@@ -12,8 +12,10 @@ import { Button } from "@/components/ui/button";
 import { CriterionFields, type CriterionQuestions, type CriterionValue } from "@/components/criterion-fields";
 import { useT } from "@/components/lang-provider";
 import type { T } from "@/lib/i18n";
+import { photoNeeded } from "@/lib/photo-rules";
 import type { ResultLevel } from "@/lib/scoring";
 import { sendAssessment, type SendState } from "./actions";
+import { PhotoPicker, type PickedPhoto } from "./photo-picker";
 
 export type AssessCriterion = CriterionQuestions & {
   group: "entry" | "inside" | "parking";
@@ -43,30 +45,41 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
   );
   // Criteria open right now, with their unfinished answers.
   const [drafts, setDrafts] = useState<Record<string, CriterionValue>>({});
+  // Photos per criterion: the kept ones, and those of the criteria open right now.
+  const [photos, setPhotos] = useState<Record<string, PickedPhoto[]>>({});
+  const [draftPhotos, setDraftPhotos] = useState<Record<string, PickedPhoto[]>>({});
   const [state, action, sending] = useActionState<SendState, FormData>(sendAssessment, null);
 
   const isChanged = (c: AssessCriterion) => JSON.stringify(answers[c.code]) !== JSON.stringify(c.onMap ?? EMPTY);
   const changed = criteria.filter((c) => isChanged(c) && answers[c.code].main);
   const openDrafts = Object.keys(drafts).length;
+  const needsPhoto = (main: string, list: PickedPhoto[] | undefined) => photoNeeded(main) && !list?.length;
+  const missingPhotos = changed.filter((c) => needsPhoto(answers[c.code].main, photos[c.code]));
 
   function open(c: AssessCriterion) {
     setDrafts((d) => ({ ...d, [c.code]: answers[c.code] }));
+    setDraftPhotos((p) => ({ ...p, [c.code]: photos[c.code] ?? [] }));
   }
   function close(code: string) {
     setDrafts((d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== code)));
+    setDraftPhotos((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== code)));
   }
   function done(code: string) {
     setAnswers((a) => ({ ...a, [code]: drafts[code] }));
+    setPhotos((p) => ({ ...p, [code]: draftPhotos[code] ?? [] }));
     close(code);
   }
   function undo(c: AssessCriterion) {
     setAnswers((a) => ({ ...a, [c.code]: c.onMap ?? EMPTY }));
+    setPhotos((p) => ({ ...p, [c.code]: [] }));
   }
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     data.set("answers", JSON.stringify(Object.fromEntries(changed.map((c) => [c.code, answers[c.code]]))));
+    // Photos travel with the form, named after their criterion; the server checks them again.
+    for (const c of changed) for (const p of photos[c.code] ?? []) data.append(`photo:${c.code}`, p.file);
     startTransition(() => action(data));
   }
 
@@ -101,6 +114,9 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
                                 ? t("On the map now: {value}", { value: t(RESULT_LABEL[c.onMapLevel]) })
                                 : t("Not answered")}
                             {value.notes && <div className="italic">“{value.notes}”</div>}
+                            {isChanged(c) && value.main && (
+                              <div>{photos[c.code]?.length ? t.n(photos[c.code].length, "photo") : photoNeeded(value.main) ? t("No photo yet") : ""}</div>
+                            )}
                             {isChanged(c) && (c.onMap || c.onMapLevel) && (
                               <div>
                                 {t("On the map now: {value}", {
@@ -133,8 +149,16 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
                           onChange={(change) => setDrafts((d) => ({ ...d, [c.code]: { ...d[c.code], ...change } }))}
                           mark={c.onMap ? { code: c.onMap.main, label: t("(on the map now)") } : undefined}
                         />
+                        <PhotoPicker
+                          criterionName={c.name}
+                          photos={draftPhotos[c.code] ?? []}
+                          onChange={(list) => setDraftPhotos((p) => ({ ...p, [c.code]: list }))}
+                        />
+                        {draft.main && needsPhoto(draft.main, draftPhotos[c.code]) && (
+                          <p className="text-sm text-zinc-600">{t("Add at least one photo, then press Done.")}</p>
+                        )}
                         <div className="flex gap-2">
-                          <Button type="button" onClick={() => done(c.code)} disabled={!draft.main}>
+                          <Button type="button" onClick={() => done(c.code)} disabled={!draft.main || needsPhoto(draft.main, draftPhotos[c.code])}>
                             {t("Done")}
                           </Button>
                           <Button type="button" variant="outline" onClick={() => close(c.code)}>
@@ -164,9 +188,11 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
                 ? t("Press Done (or Cancel) on the criteria you're answering first.")
                 : changed.length === 0
                   ? t("Nothing to send yet.")
+                  : missingPhotos.length > 0
+                    ? t("Add photos to: {names}", { names: missingPhotos.map((c) => c.name).join(", ") })
                   : t("Criteria to send: {count}", { count: changed.length })}
             </p>
-            <Button type="submit" disabled={sending || openDrafts > 0 || changed.length === 0}>
+            <Button type="submit" disabled={sending || openDrafts > 0 || changed.length === 0 || missingPhotos.length > 0}>
               {sending ? t("Sending…") : t("Send for review")}
             </Button>
           </div>

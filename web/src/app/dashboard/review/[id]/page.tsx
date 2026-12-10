@@ -65,7 +65,7 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
             level: cur.level,
           }
         : null,
-      photoCount: result.photos.length,
+      photoIds: result.photos.map((p) => p.id),
     };
   });
 

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CriterionFields, type CriterionOption, type CriterionQuestions, type CriterionValue } from "@/components/criterion-fields";
 import { useT } from "@/components/lang-provider";
+import { PhotoThumbs } from "@/components/photo-thumbs";
 import {
   LEVEL_LABELS,
   LEVELS,
@@ -31,7 +32,7 @@ export type ReviewCriterion = CriterionQuestions & {
   submitted: { main: string; details: string[]; notes: string };
   /** What the place's current (published) assessment says, for comparison. */
   current: { main: string | null; details: string[]; notes: string; level: string } | null;
-  photoCount: number;
+  photoIds: string[];
 };
 
 type Answers = CriterionValue;
@@ -103,11 +104,11 @@ export function ReviewForm({
                   onChange={(change) => update(c.code, change)}
                   mark={corrected(c) ? { code: c.submitted.main, label: t("(submitted)") } : undefined}
                 />
-                <p className="text-sm text-muted-foreground">
-                  {c.photoCount === 0
-                    ? t("No photos.")
-                    : t("{photos} — viewing photos comes with photo storage (R2).", { photos: t.n(c.photoCount, "photo") })}
-                </p>
+                {c.photoIds.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{t("No photos.")}</p>
+                ) : (
+                  <PhotoThumbs ids={c.photoIds} alt={(n) => t("Photo {n} for {name}", { n, name: c.name })} />
+                )}
               </fieldset>
 
               {/* Only while deciding: once approved, this assessment IS what's published. */}

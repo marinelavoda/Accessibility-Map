@@ -8,6 +8,7 @@
 //     the criteria whose answers really changed (unchanged ones are dropped);
 //   - nothing is published here: the submission waits for a reviewer (hard rule 3).
 
+import { MAX_PHOTOS_PER_CRITERION, photoNeeded } from "../lib/photo-rules.ts";
 import { levelFromMainAnswer, suggestLevel, type AnswerMap, type ResultLevel, type Suggestion } from "../lib/scoring.ts";
 import { ApprovalError, sameValue, valueFromCorrection, type Correction, type QuestionInfo, type StoredResult } from "./approval-plan.ts";
 
@@ -21,6 +22,8 @@ export type SubmissionInput = {
   mandatory: string[];
   /** The person's answers: criterion code -> answers. Criteria left out are "not assessed". */
   answers: Record<string, Correction>;
+  /** How many photos came with each criterion (criterion code -> count). */
+  photoCounts: Record<string, number>;
   newId?: () => string;
 };
 
@@ -34,6 +37,7 @@ export function planSubmission(input: SubmissionInput) {
   const results: { id: string; criterionId: string; level: ResultLevel }[] = [];
   const answerRows: { id: string; criterionResultId: string; questionId: string; value: string | string[] }[] = [];
   const submitted: AnswerMap = {};
+  const resultIdByCode: Record<string, string> = {};
 
   for (const [code, answer] of Object.entries(input.answers)) {
     const criterion = byCode.get(code);
@@ -59,13 +63,26 @@ export function planSubmission(input: SubmissionInput) {
 
     const main = values.find(({ question }) => question.code === "main")!.value as string;
     const details = values.find(({ question }) => question.type === "checkboxes")?.value as string[] | undefined;
+    // Photos: 1–3 for a real answer; none needed for "Not needed", "No public toilet", "N/A".
+    const photos = input.photoCounts[code] ?? 0;
+    if (photos > MAX_PHOTOS_PER_CRITERION) throw new SubmissionError("At most 3 photos per criterion.");
+    if (photos === 0 && photoNeeded(main)) throw new SubmissionError("Add at least one photo to every criterion you answered.");
+
     const resultId = newId();
+    resultIdByCode[code] = resultId;
     const level = levelFromMainAnswer(main);
     results.push({ id: resultId, criterionId: criterion.id, level });
     for (const { question, value } of values) {
       if (value !== undefined) answerRows.push({ id: newId(), criterionResultId: resultId, questionId: question.id, value });
     }
     submitted[code] = { level, main, details };
+  }
+
+  // Photos must belong to a criterion that is being sent (not to one dropped as unchanged).
+  for (const [code, count] of Object.entries(input.photoCounts)) {
+    if (count > 0 && !resultIdByCode[code]) {
+      throw new SubmissionError("Some photos belong to a criterion you didn't change. Remove them, or change that answer.");
+    }
   }
 
   if (results.length === 0) {
@@ -97,6 +114,8 @@ export function planSubmission(input: SubmissionInput) {
     results,
     answers: answerRows,
     criteria: Object.keys(submitted),
+    /** criterion code -> the new result's id, to attach the photos to. */
+    resultIdByCode,
     suggestion,
   };
 }

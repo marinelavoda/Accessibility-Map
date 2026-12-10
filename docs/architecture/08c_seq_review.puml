@@ -4,6 +4,7 @@
 ' Changes from v0.3: no lock while reviewing, only an "opened by" warning (decisions.md);
 ' the suggestion is recalculated in the browser with the same rules code; the decision
 ' batch starts with a guard so a double decision cancels the whole batch.
+' v0.6 (2026-12-10): photos load from /photos/<id> (reviewers may see all), not signed links.
 !include _seq.iuml
 title 3 · Review and publish a submission
 
@@ -32,8 +33,9 @@ Dash -> Svc : load(id)
 Svc -> Svc : requireRole(reviewer)
 Svc -> DB : answers, suggestion + notes,\ncurrent assessment (if any), "opened by"
 DB --> Svc : rows
-Svc --> Dash : submission + signed photo links
-Dash -> R2 : load photos
+Svc --> Dash : submission + photo addresses
+Dash -> Svc : GET /photos/<id>
+Svc -> R2 : get photo (reviewer: allowed)
 R2 --> Dash : photos
 Dash --> R : answers and photos side by side,\nsuggestion, current vs proposed,\nwarning if opened by someone else recently
 Dash -> Svc : markOpened(id)

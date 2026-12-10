@@ -2,6 +2,8 @@
 ' Sequence diagram 2 — Submit an assessment or update for an existing place (v0.4, 2026-11-01)
 ' Changes from v0.3: the same flow runs on the public website (Next.js pages, server-side calls
 ' instead of /api; photos uploaded from the device); 1 to 3 photos per criterion.
+' v0.5 (2026-12-10): photos are sent WITH the submission and stored by the backend (no signed
+' upload links, no "pending" area to clean up). The phone shrinks each photo first (1600 px JPEG).
 !include _seq.iuml
 title 2 · Submit an assessment for an existing place
 
@@ -25,21 +27,17 @@ DB --> API : rows
 API --> App : questionnaire
 U -> App : pick criteria, answer questions
 
-== Upload photos (1 to 3 per criterion) ==
+== Add photos (1 to 3 per criterion) ==
 loop for each criterion that exists at the place
   U -> App : take or choose photo\n(website: upload from the device)
-  App -> API : POST /api/photos/upload-url
-  API -> API : requireRole(user)
-  API --> App : signed upload link\n(private "pending" area)
-  App -> R2 : upload photo
-  R2 --> App : stored
+  App -> App : shrink to 1600 px JPEG\n(also drops the GPS location)
 end
 note right of App : No photo needed for\n"Not needed", "No public toilet" or "N/A".
 
 == Submit ==
 U -> App : tap "Submit"
-App -> API : POST /api/submissions\nplace id, chosen criteria,\nanswers, photo keys
-API -> API : requireRole(user)\nvalidate answers + photos
+App -> API : POST /api/submissions\nplace id, chosen criteria,\nanswers + photo files
+API -> API : requireRole(user)\nvalidate answers + photos\n(type read from the file, size, 1–3)
 
 alt something is missing or invalid
   API --> App : 400: what to fix
@@ -47,6 +45,8 @@ alt something is missing or invalid
 else valid
   API -> Score : answers
   Score --> API : suggested level\n+ explanation + reviewer notes
+  API -> R2 : store photos (private)
+  R2 --> API : stored
   API -> DB : one batch: PROPOSED assessment,\nanswers, photo records,\nsubmission (PENDING), suggestion,\nchange log entry
   DB --> API : ok
   API --> App : submission id, PENDING
