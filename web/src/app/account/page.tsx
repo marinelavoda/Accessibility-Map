@@ -55,7 +55,7 @@ export default async function AccountPage() {
             <CardTitle className="text-base">{t("My assessments")}</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            {t("Soon you'll be able to assess places from the map and follow your assessments here.")}
+            {t("To assess a place, open it on the map and press “Assess this place”. Soon you'll be able to follow your assessments here.")}
           </CardContent>
         </Card>
 

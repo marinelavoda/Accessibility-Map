@@ -146,6 +146,15 @@ Add new decisions at the top of the relevant section with a date.
   the same button for unassessed ones), then publish all changes at once from a panel listing every change and the
   resulting level (suggested, with override; a level-only change is allowed). A change that would take a place
   off the map (publishing rule no longer met) shows a red warning.
+- **"Assess this place" (built 2026-12-10, without photos for now):** a button on the place panel and page opens
+  `/places/<id>/assess` (visitors sign in first and come back). Criteria are grouped (Getting in / Inside /
+  Parking), all optional; people open the ones they checked. For a place whose level is published, the form shows
+  what the map shows now (answers, or only the level for MOTIVAȚIE's imported data); approved answers of a place
+  that is still "Not yet rated" are never shown (hard rule 2). Saved in one batch: a non-current assessment
+  (origin `user_submission`), its results and answers, a pending submission (`first_assessment` if the place has no
+  current assessment, otherwise `update`), the rules' suggestion and change_log rows. An update drops criteria
+  answered exactly as they are now. **One waiting submission per person per place, and at most 20 waiting per
+  person** (both checked again inside the batch, so a double click can't create two).
 - Rejected submissions are kept forever; **their photos are deleted after 6 months** (Cron job).
 - Rule-based score suggestions are the P0 baseline; P1 ML suggestions are compared against both
   rules and reviewer decisions. Suggestions are never shown to the public.

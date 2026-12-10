@@ -462,19 +462,64 @@ const RO: Record<string, string> = {
   OK: "Accesibil",
   Partly: "Parțial",
   Barrier: "Obstacol",
-  "Nobody has assessed this place yet. Soon you'll be able to send an assessment yourself.":
-    "Nimeni nu a evaluat încă acest loc. În curând veți putea trimite chiar dumneavoastră o evaluare.",
+  "Nobody has assessed this place yet. Been there? You can be the first.":
+    "Nimeni nu a evaluat încă acest loc. Ați fost acolo? Puteți fi primul care îl evaluează.",
   "This place isn't on the map yet.": "Acest loc nu este încă pe hartă.",
   "Search for a place": "Caută un loc",
   "Search: pharmacy, hospital, street…": "Caută: farmacie, spital, stradă…",
   "No places found.": "Nu am găsit niciun loc.",
 
+  // --- Public website: assess a place ---
+  "Assess this place": "Evaluează acest loc",
+  "Below is what the map shows now. Open only the criteria that are different from what you saw, and correct them.":
+    "Mai jos este ce arată harta acum. Deschideți doar criteriile care diferă de ce ați văzut și corectați-le.",
+  "Answer the criteria you checked; you can leave the others out. The way in (the first three) matters most.":
+    "Răspundeți la criteriile pe care le-ați verificat; pe celelalte le puteți lăsa. Cel mai important este accesul (primele trei).",
+  "A MOTIVAȚIE reviewer checks every assessment before it appears on the map.":
+    "Un evaluator MOTIVAȚIE verifică fiecare evaluare înainte să apară pe hartă.",
+  "Getting in": "Intrare",
+  Inside: "Interior",
+  Parking: "Parcare",
+  Answered: "Completat",
+  "Not answered": "Fără răspuns",
+  "On the map now: {value}": "Pe hartă acum: {value}",
+  Answer: "Răspunde",
+  "Change answer": "Modifică",
+  "Undo my answer": "Renunță la răspuns",
+  "(on the map now)": "(pe hartă acum)",
+  "Press Done (or Cancel) on the criteria you're answering first.":
+    "Apăsați mai întâi Gata (sau Anulează) la criteriile pe care le completați.",
+  "Nothing to send yet.": "Nimic de trimis încă.",
+  "Criteria to send: {count}": "Criterii de trimis: {count}",
+  "Sending…": "Se trimite…",
+  "Send for review": "Trimite spre verificare",
+  "Thank you!": "Mulțumim!",
+  "Your assessment of {place} was sent.": "Evaluarea pentru {place} a fost trimisă.",
+  "A MOTIVAȚIE reviewer will check the answers. The map changes only after they're approved.":
+    "Un evaluator MOTIVAȚIE va verifica răspunsurile. Harta se schimbă doar după aprobare.",
+  "Back to the place": "Înapoi la loc",
+  "You already sent an assessment of this place. It's waiting for review; you can send another once it's checked.":
+    "Ați trimis deja o evaluare pentru acest loc. Așteaptă verificarea; puteți trimite alta după ce este verificată.",
+  "You already sent an assessment of this place. It's waiting for review.":
+    "Ați trimis deja o evaluare pentru acest loc. Așteaptă verificarea.",
+  "You have many assessments waiting for review. You can send more once some are checked.":
+    "Aveți multe evaluări care așteaptă verificarea. Veți putea trimite altele după ce unele sunt verificate.",
+  "This place can't be assessed: it isn't on the map.": "Acest loc nu poate fi evaluat: nu este pe hartă.",
+  "One of the criteria can't be answered any more. Reload the page and try again.":
+    "Unul dintre criterii nu mai poate fi completat. Reîncărcați pagina și încercați din nou.",
+  "Your answers are the same as the ones we already have for this place. Change at least one answer before sending.":
+    "Răspunsurile sunt la fel cu cele pe care le avem deja pentru acest loc. Modificați cel puțin un răspuns înainte de trimitere.",
+  "Answer at least one criterion before sending.": "Completați cel puțin un criteriu înainte de trimitere.",
+  "Choose an answer for every criterion.": "Alegeți un răspuns pentru fiecare criteriu.",
+  "Unknown checkbox answer.": "Răspuns necunoscut la o casetă de bifat.",
+  "Notes can be at most 2000 characters.": "Notițele pot avea cel mult 2000 de caractere.",
+
   // --- Public website: account ---
   "← Back to the map": "← Înapoi la hartă",
   "My account": "Contul meu",
   "My assessments": "Evaluările mele",
-  "Soon you'll be able to assess places from the map and follow your assessments here.":
-    "În curând veți putea evalua locuri direct de pe hartă și urmări aici evaluările trimise.",
+  "To assess a place, open it on the map and press “Assess this place”. Soon you'll be able to follow your assessments here.":
+    "Pentru a evalua un loc, deschideți-l pe hartă și apăsați „Evaluează acest loc”. În curând veți putea urmări aici evaluările trimise.",
   "Delete my account": "Șterge contul meu",
   "Your name and email are removed and you're signed out everywhere. Assessments you sent stay on the map, without your name. This can't be undone.":
     "Numele și adresa de email vor fi șterse, iar contul va fi deconectat peste tot. Evaluările trimise rămân pe hartă, fără numele dumneavoastră. Acțiunea nu poate fi anulată.",

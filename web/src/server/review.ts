@@ -47,7 +47,7 @@ export async function loadQuestionnaire() {
 export type Questionnaire = Awaited<ReturnType<typeof loadQuestionnaire>>;
 
 /** The criterion results of one assessment, with their answers and photos. */
-async function loadResults(assessmentId: string): Promise<StoredResult[]> {
+export async function loadResults(assessmentId: string): Promise<StoredResult[]> {
   const db = getDb();
   const [resultRows, answerRows, photoRows] = await db.batch([
     db

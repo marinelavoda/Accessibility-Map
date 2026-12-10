@@ -1,6 +1,7 @@
 // What the public sees about one place: in the panel over the map (/?place=…) and on its own
 // page (/places/…). Server component: it gets the translations from the page.
 
+import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import type { T } from "@/lib/i18n";
 import { LEVEL_BADGE, LEVEL_LABEL } from "@/lib/level-style";
@@ -34,7 +35,7 @@ export function PlaceDetails({ place, t }: { place: PublicPlace; t: T }) {
       ) : (
         <div className="rounded-lg border border-dashed border-zinc-300 p-3 text-sm">
           <p className="font-medium">{t("Not yet rated")}</p>
-          <p className="text-zinc-600">{t("Nobody has assessed this place yet. Soon you'll be able to send an assessment yourself.")}</p>
+          <p className="text-zinc-600">{t("Nobody has assessed this place yet. Been there? You can be the first.")}</p>
         </div>
       )}
 
@@ -66,14 +67,23 @@ export function PlaceDetails({ place, t }: { place: PublicPlace; t: T }) {
         </p>
       )}
 
+      <div className="flex flex-wrap gap-2">
+        {/* Signed-out people are sent to sign in first and come back to the form. */}
+        <Link
+          href={`/places/${place.id}/assess`}
+          className="inline-flex h-9 items-center rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white hover:bg-zinc-700"
+        >
+          {t("Assess this place")}
+        </Link>
       <a
         href={directions}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex h-9 items-center rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white hover:bg-zinc-700"
+        className="inline-flex h-9 items-center rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium hover:bg-zinc-100"
       >
         {t("Directions")}
       </a>
+      </div>
     </article>
   );
 }

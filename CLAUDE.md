@@ -91,7 +91,7 @@ Run these from `web/`. Node is installed with fnm: if `node`/`npm` isn't found, 
   or restart it afterwards: it keeps the deleted database file open)
 - `npm run db:check` — verify database constraints against the migrations (Python 3)
 - `npm test` — unit tests (roles, passwords, CSV export, change descriptions, scoring rules, approval plan,
-  place form checks, places list filters, overview limits, translations, OpenStreetMap import)
+  place form checks, places list filters, overview limits, translations, OpenStreetMap import, assessment submissions)
 - `bash test/access-check.sh` — signs in as each sample role and checks which dashboard pages
   open (needs `npm run dev` running and the local sample data; local only)
 - `npm run make-admin -- <email> [--remote]` — make an existing account admin (first admin only)
@@ -144,3 +144,6 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
 - Signing in: the sign-in/sign-up pages redirect once a session exists (`landingPageFor` in
   `src/lib/after-sign-in.ts`), so the form only refreshes the page. Link to sign-in with `signInLink(page)` to
   come back afterwards; `safeNext` refuses addresses outside this site. Account deletion: `src/server/account.ts`.
+- "Assess this place": page `src/app/places/[id]/assess/`, saving in `src/server/submissions.ts`, the pure part in
+  `src/server/submission-plan.ts` (tested in `test/submission.test.mts`). It only creates a pending submission;
+  the review page approves it like any other.

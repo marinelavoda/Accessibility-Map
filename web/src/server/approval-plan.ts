@@ -147,7 +147,7 @@ export function planApproval(input: ApprovalInput) {
 }
 
 /** Checks one answer from the form against the question, and returns what to store. */
-function valueFromCorrection(question: QuestionInfo, correction: Correction): string | string[] | undefined {
+export function valueFromCorrection(question: QuestionInfo, correction: Correction): string | string[] | undefined {
   const allowed = new Set(question.options?.map((o) => o.code));
   if (question.code === "main") {
     if (!correction.main || !allowed.has(correction.main)) throw new ApprovalError("Choose an answer for every criterion.");
@@ -164,7 +164,7 @@ function valueFromCorrection(question: QuestionInfo, correction: Correction): st
   return notes || undefined;
 }
 
-function sameValue(a: string | string[] | undefined, b: string | string[] | undefined): boolean {
+export function sameValue(a: string | string[] | undefined, b: string | string[] | undefined): boolean {
   return JSON.stringify(Array.isArray(a) ? [...a].sort() : a) === JSON.stringify(Array.isArray(b) ? [...b].sort() : b);
 }
 
