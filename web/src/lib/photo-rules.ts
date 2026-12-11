@@ -1,18 +1,12 @@
-// The photo rules (docs/decisions.md, "Photos"). No imports except scoring, so they run both on the
-// server (which enforces them) and in the browser (which explains them before sending).
-
-import { levelFromMainAnswer } from "./scoring.ts";
+// The photo rules (docs/decisions.md, "Photos"). No imports, so they run both on the server
+// (which enforces them) and in the browser (which explains them before sending).
+// Photos are optional (2026-12-11): encouraged, at most 3 per criterion.
 
 export const MAX_PHOTOS_PER_CRITERION = 3;
 /** Per file, after the phone shrinks it (about 300 KB is typical). */
 export const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 /** Longest side the phone shrinks a photo to before sending. */
 export const PHOTO_MAX_SIDE = 1600;
-
-/** 1–3 photos are needed, except for "Not needed", "No public toilet" and "N/A". */
-export function photoNeeded(mainAnswer: string): boolean {
-  return levelFromMainAnswer(mainAnswer) !== "not_applicable";
-}
 
 export type PhotoType = { contentType: "image/jpeg" | "image/png" | "image/webp"; extension: "jpg" | "png" | "webp" };
 

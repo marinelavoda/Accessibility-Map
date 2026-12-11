@@ -112,16 +112,15 @@ test("update: criteria answered exactly as they are now are dropped", () => {
   );
 });
 
-test("photos: needed for real answers, not for 'not needed'; at most 3; only for criteria being sent", () => {
+test("photos: optional; at most 3 per criterion; only for criteria being sent", () => {
   const plan = (answers: Record<string, { main: string }>, photoCounts: Record<string, number>) =>
     planSubmission({ criteria: CRITERIA, current: null, mandatory: MANDATORY, answers, photoCounts, newId });
 
-  assert.throws(() => plan({ entrance_doors: { main: "yes" } }, {}), /at least one photo/);
+  // No photo at all is fine (decision 2026-12-11: photos are encouraged, not required).
+  assert.doesNotThrow(() => plan({ entrance_doors: { main: "yes" } }, {}));
+  assert.doesNotThrow(() => plan({ ramp: { main: "not_needed" } }, { ramp: 1 }));
   assert.throws(() => plan({ entrance_doors: { main: "yes" } }, { entrance_doors: 4 }), /At most 3/);
   assert.throws(() => plan({ entrance_doors: { main: "yes" } }, { entrance_doors: 1, ramp: 1 }), /didn't change/);
-  // "Not needed" needs no photo (one is still allowed).
-  assert.doesNotThrow(() => plan({ ramp: { main: "not_needed" } }, {}));
-  assert.doesNotThrow(() => plan({ ramp: { main: "not_needed" } }, { ramp: 1 }));
 
   const ok = plan({ entrance_doors: { main: "no" } }, { entrance_doors: 3 });
   assert.equal(ok.resultIdByCode.entrance_doors, ok.results[0].id);

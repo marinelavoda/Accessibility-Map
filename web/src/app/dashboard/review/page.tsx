@@ -62,6 +62,11 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/dash
                   <Badge variant={s.kind === "update" ? "secondary" : "default"}>
                     {s.kind === "update" ? t("Update") : t("First assessment")}
                   </Badge>
+                  {Number(s.photoCount) === 0 && (
+                    <Badge variant="outline" className="ml-1">
+                      {t("No photos")}
+                    </Badge>
+                  )}
                 </TableCell>
                 <TableCell>{s.suggestedLevel ? t(LEVEL_LABELS[s.suggestedLevel]) : "—"}</TableCell>
                 <TableCell>{s.submittedBy}</TableCell>

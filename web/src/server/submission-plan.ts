@@ -8,7 +8,7 @@
 //     the criteria whose answers really changed (unchanged ones are dropped);
 //   - nothing is published here: the submission waits for a reviewer (hard rule 3).
 
-import { MAX_PHOTOS_PER_CRITERION, photoNeeded } from "../lib/photo-rules.ts";
+import { MAX_PHOTOS_PER_CRITERION } from "../lib/photo-rules.ts";
 import { levelFromMainAnswer, suggestLevel, type AnswerMap, type ResultLevel, type Suggestion } from "../lib/scoring.ts";
 import { ApprovalError, sameValue, valueFromCorrection, type Correction, type QuestionInfo, type StoredResult } from "./approval-plan.ts";
 
@@ -63,10 +63,8 @@ export function planSubmission(input: SubmissionInput) {
 
     const main = values.find(({ question }) => question.code === "main")!.value as string;
     const details = values.find(({ question }) => question.type === "checkboxes")?.value as string[] | undefined;
-    // Photos: 1–3 for a real answer; none needed for "Not needed", "No public toilet", "N/A".
-    const photos = input.photoCounts[code] ?? 0;
-    if (photos > MAX_PHOTOS_PER_CRITERION) throw new SubmissionError("At most 3 photos per criterion.");
-    if (photos === 0 && photoNeeded(main)) throw new SubmissionError("Add at least one photo to every criterion you answered.");
+    // Photos are optional (encouraged; reviewers see when there are none), at most 3 per criterion.
+    if ((input.photoCounts[code] ?? 0) > MAX_PHOTOS_PER_CRITERION) throw new SubmissionError("At most 3 photos per criterion.");
 
     const resultId = newId();
     resultIdByCode[code] = resultId;

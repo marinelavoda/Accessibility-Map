@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { CriterionFields, type CriterionQuestions, type CriterionValue } from "@/components/criterion-fields";
 import { useT } from "@/components/lang-provider";
 import type { T } from "@/lib/i18n";
-import { photoNeeded } from "@/lib/photo-rules";
 import type { ResultLevel } from "@/lib/scoring";
 import { sendAssessment, type SendState } from "./actions";
 import { PhotoPicker, type PickedPhoto } from "./photo-picker";
@@ -53,8 +52,6 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
   const isChanged = (c: AssessCriterion) => JSON.stringify(answers[c.code]) !== JSON.stringify(c.onMap ?? EMPTY);
   const changed = criteria.filter((c) => isChanged(c) && answers[c.code].main);
   const openDrafts = Object.keys(drafts).length;
-  const needsPhoto = (main: string, list: PickedPhoto[] | undefined) => photoNeeded(main) && !list?.length;
-  const missingPhotos = changed.filter((c) => needsPhoto(answers[c.code].main, photos[c.code]));
 
   function open(c: AssessCriterion) {
     setDrafts((d) => ({ ...d, [c.code]: answers[c.code] }));
@@ -115,7 +112,7 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
                                 : t("Not answered")}
                             {value.notes && <div className="italic">“{value.notes}”</div>}
                             {isChanged(c) && value.main && (
-                              <div>{photos[c.code]?.length ? t.n(photos[c.code].length, "photo") : photoNeeded(value.main) ? t("No photo yet") : ""}</div>
+                              <div>{photos[c.code]?.length ? t.n(photos[c.code].length, "photo") : t("No photos")}</div>
                             )}
                             {isChanged(c) && (c.onMap || c.onMapLevel) && (
                               <div>
@@ -154,11 +151,8 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
                           photos={draftPhotos[c.code] ?? []}
                           onChange={(list) => setDraftPhotos((p) => ({ ...p, [c.code]: list }))}
                         />
-                        {draft.main && needsPhoto(draft.main, draftPhotos[c.code]) && (
-                          <p className="text-sm text-zinc-600">{t("Add at least one photo, then press Done.")}</p>
-                        )}
                         <div className="flex gap-2">
-                          <Button type="button" onClick={() => done(c.code)} disabled={!draft.main || needsPhoto(draft.main, draftPhotos[c.code])}>
+                          <Button type="button" onClick={() => done(c.code)} disabled={!draft.main}>
                             {t("Done")}
                           </Button>
                           <Button type="button" variant="outline" onClick={() => close(c.code)}>
@@ -188,11 +182,9 @@ export function AssessForm({ placeId, criteria }: { placeId: string; criteria: A
                 ? t("Press Done (or Cancel) on the criteria you're answering first.")
                 : changed.length === 0
                   ? t("Nothing to send yet.")
-                  : missingPhotos.length > 0
-                    ? t("Add photos to: {names}", { names: missingPhotos.map((c) => c.name).join(", ") })
                   : t("Criteria to send: {count}", { count: changed.length })}
             </p>
-            <Button type="submit" disabled={sending || openDrafts > 0 || changed.length === 0 || missingPhotos.length > 0}>
+            <Button type="submit" disabled={sending || openDrafts > 0 || changed.length === 0}>
               {sending ? t("Sending…") : t("Send for review")}
             </Button>
           </div>

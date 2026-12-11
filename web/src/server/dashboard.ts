@@ -62,6 +62,10 @@ export async function listReviewQueue() {
       openedBy: openedBy.name,
       openedSince: submissions.reviewingSince,
       suggestedLevel: scoreSuggestions.level,
+      // Photos are optional, so reviewers see at a glance which submissions have none.
+      photoCount: sql<number>`(SELECT count(*) FROM photos ph
+        JOIN criterion_results cr ON cr.id = ph.criterion_result_id
+        WHERE cr.assessment_id = ${assessments.id})`,
     })
     .from(submissions)
     .innerJoin(assessments, eq(assessments.id, submissions.assessmentId))

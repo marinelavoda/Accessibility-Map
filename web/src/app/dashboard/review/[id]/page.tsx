@@ -124,6 +124,8 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
           <Badge variant={submission.kind === "update" ? "secondary" : "default"}>
             {submission.kind === "update" ? t("Update") : t("First assessment")}
           </Badge>
+          {/* Photos are optional: make a submission without any easy to notice. */}
+          {submitted.every((r) => r.photos.length === 0) && <Badge variant="outline">{t("No photos")}</Badge>}
           <span>{t("by {name} on {date}", { name: data.submittedBy, date: formatDate(submission.submittedAt, t.lang) })}</span>
           <span className="text-muted-foreground">
             · {t("On the map now: {level}", { level: place.publishedLevel ? t(LEVEL_LABELS[place.publishedLevel]) : t("Not yet rated") })}

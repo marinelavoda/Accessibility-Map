@@ -168,13 +168,17 @@ Add new decisions at the top of the relevant section with a date.
 
 ## Photos
 
-- **1 to 3 photos per assessed criterion**, required when the feature exists; none needed for
-  "Not needed", "No public toilet" or "N/A".
+- **Photos are optional, up to 3 per assessed criterion (changed 2026-12-11; was: required).** People may
+  assess the whole place or only part of it, with or without photos: a quick report without photos is still
+  useful, and some people can't easily take photos. The form says so at the top and encourages photos
+  ("they help us check faster"). Reviewers see a "No photos" label in the queue and on the submission and
+  decide case by case (approve, or reject asking for a photo). **To confirm with MOTIVAȚIE** whether their
+  reviewers accept answers without photos, or want e.g. at least one photo per submission.
 - Shrunk on the phone before upload (longest side 1600 px, JPEG; redrawing also drops the GPS location
   hidden in phone photos).
 - **Photos go through our server, not signed links (2026-12-10).** They're sent together with the form
   ("Send for review"); the server checks each one (JPEG/PNG/WebP read from the file's content, at most 3 MB,
-  1–3 per answered criterion), stores them in the private R2 bucket `harta-photos`
+  at most 3 per criterion), stores them in the private R2 bucket `harta-photos`
   (`submissions/<submission id>/<criterion>-<n>.<ext>`), then saves the database batch; if the batch fails, the
   photos are deleted again. Rejected: signed upload links straight to R2 (needs an R2 access key as two secrets,
   one more library, browser-upload settings on the bucket, and a cleanup job for photos uploaded but never
@@ -216,6 +220,8 @@ Add new decisions at the top of the relevant section with a date.
 | Dashboard language | Romanian by default, English via an RO/EN toggle in the header, remembered in a `lang` cookie (2026-11-16). Hand-made: `web/src/lib/i18n.ts` holds one dictionary with the English text as key, so untranslated strings show in English; criteria, questions and categories come bilingual from the database. | A translation library (next-intl, i18next): one extra dependency and build step for ~300 strings; the MOTIVAȚIE volunteer can edit one plain file instead |
 
 ## Open questions
+
+- [ ] Photos optional (2026-12-11): do MOTIVAȚIE reviewers accept answers without photos, or want at least one per submission?
 
 - [ ] MOTIVAȚIE: does their spreadsheet contain every answer or only levels? (affects migration)
 - [ ] MOTIVAȚIE: confirm the ramp + stairs reading, the 3 new answer options, and the door width for "wide".

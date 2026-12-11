@@ -92,6 +92,9 @@ export default async function AssessPage({ params }: PageProps<"/places/[id]/ass
           <div className="rounded-lg border bg-white p-4 text-sm">{blocked}</div>
         ) : (
           <>
+            <p className="rounded-lg border border-zinc-200 bg-white p-3 text-sm">
+              {t("You can assess the whole place or only part of it, for example only the entrance. Photos are optional, but they help us check your answers faster.")}
+            </p>
             <p className="text-sm text-zinc-600">
               {place.level
                 ? t("Below is what the map shows now. Open only the criteria that are different from what you saw, and correct them.")

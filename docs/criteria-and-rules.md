@@ -69,5 +69,5 @@ Information can be combined across several approved submissions. The reviewer ha
 
 ## Photos
 
-1–3 per assessed criterion (required when the feature exists). None for Not needed / No public
-toilet / N/A. Public only after approval. Rejected submissions' photos deleted after 6 months.
+Optional, up to 3 per assessed criterion (since 2026-12-11; see decisions.md). Encouraged, and reviewers
+see when a submission has none. Public only after approval. Rejected submissions' photos deleted after 6 months.

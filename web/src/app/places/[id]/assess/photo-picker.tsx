@@ -52,7 +52,7 @@ export function PhotoPicker({
 
   return (
     <div className="space-y-2">
-      <div className="text-sm text-muted-foreground">{t("Photos (1 to 3). Please don't photograph people.")}</div>
+      <div className="text-sm text-muted-foreground">{t("Photos (optional, up to 3): they help reviewers check your answer faster. Please don't photograph people.")}</div>
       {photos.length > 0 && (
         <ul className="flex gap-2">
           {photos.map((p, i) => (
