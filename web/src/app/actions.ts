@@ -5,7 +5,7 @@
 // src/server/public-places.ts. Every input is checked, since anyone can call these.
 
 import { osmRefFromFeatureId } from "@/lib/map-feature-id";
-import { findPlaceByOsm, searchPublicPlaces, type SearchResult } from "@/server/public-places";
+import { findPlaceByOsm, nearbyPublicPlaces, searchPublicPlaces, type NearbyPlace, type SearchResult } from "@/server/public-places";
 
 /** A base-map icon was tapped: which of our places is it? Null if none (or hidden). */
 export async function placeForMapIcon(featureId: unknown): Promise<string | null> {
@@ -18,4 +18,18 @@ export async function searchPlaces(text: unknown): Promise<SearchResult[]> {
   if (typeof text !== "string") return [];
   const q = text.trim().slice(0, 100);
   return q.length >= 2 ? searchPublicPlaces(q) : [];
+}
+
+/**
+ * "Places near me" on the Assess a place page: the closest places to the phone's location.
+ * `outside` is true when the location is outside the area we cover (around Chișinău), so the page
+ * can say so instead of showing an empty list. The location is used for this answer only, never stored.
+ */
+export async function placesNear(lat: unknown, lng: unknown): Promise<{ places: NearbyPlace[]; outside: boolean }> {
+  if (typeof lat !== "number" || typeof lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return { places: [], outside: true };
+  }
+  // A generous box around the municipality of Chișinău.
+  if (lat < 46.8 || lat > 47.25 || lng < 28.55 || lng > 29.15) return { places: [], outside: true };
+  return { places: await nearbyPublicPlaces(lat, lng), outside: false };
 }

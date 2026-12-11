@@ -155,6 +155,13 @@ Add new decisions at the top of the relevant section with a date.
   current assessment, otherwise `update`), the rules' suggestion and change_log rows. An update drops criteria
   answered exactly as they are now. **One waiting submission per person per place, and at most 20 waiting per
   person** (both checked again inside the batch, so a double click can't create two).
+- **"Assess a place" entry and "My assessments" (2026-12-11):** a big "+ Assess a place" button on the map
+  (bottom of the screen on phones, in the header on computers) opens `/assess`: "Places near me" (the phone's
+  location, asked only when the button is pressed, used for that one answer and never stored; the 10 closest
+  active places within ~1.5 km, inside a box around Chișinău) or the same search as the map; choosing a place
+  opens its form. "My account" lists the person's own submissions (newest 50) with their status (waiting /
+  approved / rejected + the reviewer's reason) and, when opened, their own answers and photos. Criteria copied
+  into an approved assessment from the earlier one are not shown as theirs. The reviewer's name is never shown.
 - Rejected submissions are kept forever; **their photos are deleted after 6 months** (Cron job).
 - Rule-based score suggestions are the P0 baseline; P1 ML suggestions are compared against both
   rules and reviewer decisions. Suggestions are never shown to the public.

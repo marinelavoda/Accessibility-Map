@@ -146,7 +146,8 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
   come back afterwards; `safeNext` refuses addresses outside this site. Account deletion: `src/server/account.ts`.
 - "Assess this place": page `src/app/places/[id]/assess/`, saving in `src/server/submissions.ts`, the pure part in
   `src/server/submission-plan.ts` (tested in `test/submission.test.mts`). It only creates a pending submission;
-  the review page approves it like any other.
+  the review page approves it like any other. The way in from the map is `src/app/assess/` ("Places near me" via
+  `placesNear` in `src/app/actions.ts`, or search); a person's own list is `listMySubmissions` (account page).
 - Photos: R2 bucket bound as `PHOTOS` (`getCloudflareContext().env.PHOTOS`; simulated locally by `npm run dev`).
   Rules in `src/lib/photo-rules.ts` (shared with the browser), saving in `src/server/submissions.ts`, viewing only
   through `src/app/photos/[id]/route.ts` (checks access per photo). Server actions accept up to 40 MB

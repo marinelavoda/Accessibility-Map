@@ -27,6 +27,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <LangToggle className="ml-auto flex gap-1" />
         {/* Visitor: sign in. Signed in: my account (and the dashboard for staff). */}
         <nav className="flex items-center gap-3 text-sm">
+          {/* Wider screens: the button lives in the header. Phones: at the bottom of the map (below). */}
+          <Link
+            href="/assess"
+            className="hidden h-8 items-center rounded-lg bg-zinc-900 px-3 font-medium text-white hover:bg-zinc-700 md:inline-flex"
+          >
+            {t("+ Assess a place")}
+          </Link>
           {user && user.role !== "user" && (
             <Link href="/dashboard" className="text-zinc-600 underline">
               {t("Staff dashboard")}
@@ -54,6 +61,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           </div>
           <Legend t={t} />
         </div>
+
+        {/* Phones: a big button within thumb reach (hidden while a place's panel covers the bottom). */}
+        {!place && (
+          <Link
+            href="/assess"
+            className="absolute bottom-6 left-1/2 z-20 inline-flex h-12 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-zinc-900 px-6 text-base font-medium text-white shadow-lg hover:bg-zinc-700 md:hidden"
+          >
+            {t("+ Assess a place")}
+          </Link>
+        )}
 
         {place && (
           // Phone: a sheet over the bottom of the map. Wider screens: a panel on the right.

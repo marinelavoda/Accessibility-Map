@@ -35,6 +35,7 @@ const RO_NOUNS: Record<string, [string, string]> = {
   account: ["cont", "conturi"],
   change: ["modificare", "modificări"],
   result: ["rezultat", "rezultate"],
+  criterion: ["criteriu", "criterii"],
 };
 
 /** "1 place", "2 places" / "1 loc", "2 locuri", "20 de locuri". */
@@ -529,12 +530,33 @@ const RO: Record<string, string> = {
   "Each photo can be at most 3 MB.": "Fiecare fotografie poate avea cel mult 3 MB.",
   "Only photos (JPEG, PNG or WebP) can be added.": "Se pot adăuga doar fotografii (JPEG, PNG sau WebP).",
 
+  // --- Public website: find a place to assess, my assessments ---
+  "+ Assess a place": "+ Evaluează un loc",
+  "Assess a place": "Evaluează un loc",
+  "Which place are you at? Find it near you, or search for it.": "La ce loc vă aflați? Găsiți-l în apropiere sau căutați-l.",
+  "Can't find the place? Only places already on the map can be assessed. Tell MOTIVAȚIE which place is missing, and they'll add it.":
+    "Nu găsiți locul? Pot fi evaluate doar locurile care sunt deja pe hartă. Spuneți-i echipei MOTIVAȚIE ce loc lipsește și îl va adăuga.",
+  "📍 Places near me": "📍 Locuri lângă mine",
+  "Places near me": "Locuri lângă mine",
+  "Finding your location…": "Se caută locația…",
+  "Or search": "Sau căutați",
+  "This browser can't share your location. Search for the place instead.": "Acest browser nu poate trimite locația. Căutați locul mai jos.",
+  "You seem to be outside Chișinău. Search for the place instead.": "Se pare că sunteți în afara Chișinăului. Căutați locul mai jos.",
+  "No places found near you. Search for the place instead.": "Nu am găsit locuri în apropiere. Căutați locul mai jos.",
+  "Your location isn't available (permission denied or no signal). Search for the place instead.":
+    "Locația nu este disponibilă (permisiune refuzată sau fără semnal). Căutați locul mai jos.",
+  "You haven't assessed any place yet.": "Nu ați evaluat încă niciun loc.",
+  "Reason:": "Motiv:",
+  "A MOTIVAȚIE reviewer will check it soon.": "Un evaluator MOTIVAȚIE o va verifica în curând.",
+  "Approved on {date}. Thank you!": "Aprobată pe {date}. Mulțumim!",
+  "See the place on the map": "Vezi locul pe hartă",
+  "See my assessments": "Vezi evaluările mele",
+  "Assess another place": "Evaluează alt loc",
+
   // --- Public website: account ---
   "← Back to the map": "← Înapoi la hartă",
   "My account": "Contul meu",
   "My assessments": "Evaluările mele",
-  "To assess a place, open it on the map and press “Assess this place”. Soon you'll be able to follow your assessments here.":
-    "Pentru a evalua un loc, deschideți-l pe hartă și apăsați „Evaluează acest loc”. În curând veți putea urmări aici evaluările trimise.",
   "Delete my account": "Șterge contul meu",
   "Your name and email are removed and you're signed out everywhere. Assessments you sent stay on the map, without your name. This can't be undone.":
     "Numele și adresa de email vor fi șterse, iar contul va fi deconectat peste tot. Evaluările trimise rămân pe hartă, fără numele dumneavoastră. Acțiunea nu poate fi anulată.",

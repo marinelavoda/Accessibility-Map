@@ -49,6 +49,7 @@ check "a place page -> sign-in page" "/sign-in" "$(visit "" /dashboard/places/p_
 check "public map opens" "200" "$(visit "" /)"
 check "my account -> sign-in, then back to it" "/sign-in?next=%2Faccount" "$(visit "" /account)"
 check "sign-in page opens" "200" "$(visit "" /sign-in)"
+check "find a place to assess -> sign-in, then back" "/sign-in?next=%2Fassess" "$(visit "" /assess)"
 check "assess a place -> sign-in, then back to it" "/sign-in?next=%2Fplaces%2Fp_usm%2Fassess" "$(visit "" /places/p_usm/assess)"
 check "assess a missing place -> sign-in first (no hint it is missing)" "/sign-in?next=%2Fplaces%2Fnope%2Fassess" "$(visit "" /places/nope/assess)"
 
@@ -62,6 +63,7 @@ check "review queue -> no-access page" "/no-access" "$(visit ana@example.com /da
 check "a submission -> no-access page" "/no-access" "$(visit ana@example.com /dashboard/review/s_tucano)"
 check "a place page -> no-access page" "/no-access" "$(visit ana@example.com /dashboard/places/p_primaria)"
 check "my account opens" "200" "$(visit ana@example.com /account)"
+check "find a place to assess opens" "200" "$(visit ana@example.com /assess)"
 check "assess a place opens" "200" "$(visit ana@example.com /places/p_tucano/assess)"
 check "assess a missing place -> 404" "404" "$(status ana@example.com /places/nope/assess)"
 check "after sign-in -> the map" "/" "$(visit ana@example.com /sign-in)"

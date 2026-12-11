@@ -9,7 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { signInLink } from "@/lib/after-sign-in";
 import { getT } from "@/server/lang";
 import { getCurrentUser } from "@/server/require-role";
+import { listMySubmissions } from "@/server/submissions";
 import { DeleteAccountForm } from "./delete-form";
+import { MyAssessments } from "./my-assessments";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +19,7 @@ export default async function AccountPage() {
   // Not requireRole(): that sends visitors to plain /sign-in; here they should come back afterwards.
   const user = await getCurrentUser();
   if (!user) redirect(signInLink("/account"));
-  const t = await getT();
+  const [t, mine] = await Promise.all([getT(), listMySubmissions(user.id)]);
 
   return (
     <div className="min-h-dvh bg-zinc-50 font-sans">
@@ -51,11 +53,16 @@ export default async function AccountPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-3">
             <CardTitle className="text-base">{t("My assessments")}</CardTitle>
+            {mine.length > 0 && (
+              <Link href="/assess" className="text-sm font-medium underline">
+                {t("+ Assess a place")}
+              </Link>
+            )}
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            {t("To assess a place, open it on the map and press “Assess this place”. Soon you'll be able to follow your assessments here.")}
+          <CardContent>
+            <MyAssessments list={mine} t={t} />
           </CardContent>
         </Card>
 

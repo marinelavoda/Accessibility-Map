@@ -89,6 +89,30 @@ export async function searchPublicPlaces(text: string, limit = 8): Promise<Searc
   return rows.map((r) => ({ ...r, category: JSON.parse(r.category) as Translated }));
 }
 
+export type NearbyPlace = SearchResult & { meters: number };
+
+/**
+ * The active places closest to a point (rated or not), nearest first, within about 1.5 km.
+ * Distances are approximate (fine at city scale): metres per degree of latitude, and of
+ * longitude at this latitude. Plain SQL so the database sorts; 7,700 rows need no index.
+ */
+export async function nearbyPublicPlaces(lat: number, lng: number, limit = 10): Promise<NearbyPlace[]> {
+  const mLat = 111_320;
+  const mLng = 111_320 * Math.cos((lat * Math.PI) / 180);
+  const box = 0.015; // degrees, about 1.6 km north-south and 1.1 km east-west
+  const rows = await getDb().all<{ id: string; name: string; address: string | null; category: string; level: Level | null; d2: number }>(sql`
+    SELECT p.id, p.name, p.address, c.name AS category, p.published_level AS level,
+      ((p.lat - ${lat}) * ${mLat}) * ((p.lat - ${lat}) * ${mLat}) + ((p.lng - ${lng}) * ${mLng}) * ((p.lng - ${lng}) * ${mLng}) AS d2
+    FROM places p
+    JOIN categories c ON c.id = p.category_id
+    WHERE p.status = 'active'
+      AND p.lat BETWEEN ${lat - box} AND ${lat + box}
+      AND p.lng BETWEEN ${lng - box} AND ${lng + box}
+    ORDER BY d2
+    LIMIT ${limit}`);
+  return rows.map(({ d2, ...r }) => ({ ...r, category: JSON.parse(r.category) as Translated, meters: Math.round(Math.sqrt(d2)) }));
+}
+
 /** One active place with its published assessment, or null (missing, hidden or gone from OpenStreetMap). */
 export async function getPublicPlace(placeId: string): Promise<PublicPlace | null> {
   const db = getDb();

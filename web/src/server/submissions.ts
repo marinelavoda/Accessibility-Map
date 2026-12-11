@@ -6,10 +6,22 @@
 // changes: only a reviewer's approval publishes (hard rule 3, see review.ts).
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { getDb } from "@/db";
-import { answers, assessments, changeLog, criterionResults, photos, places, scoreSuggestions, submissions } from "@/db/schema";
+import {
+  answers,
+  assessments,
+  changeLog,
+  criteria,
+  criterionResults,
+  photos,
+  places,
+  questions,
+  scoreSuggestions,
+  submissions,
+  type Translated,
+} from "@/db/schema";
 import { detectPhotoType, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_CRITERION } from "@/lib/photo-rules";
 import type { Correction } from "./approval-plan";
 import { loadQuestionnaire, loadResults } from "./review";
@@ -180,6 +192,111 @@ export async function submitAssessment(
     throw error;
   }
   return { submissionId };
+}
+
+// ---------------------------------------------------------------------------
+// "My assessments": what one person sent, for their own account page
+// ---------------------------------------------------------------------------
+
+export type MySubmission = {
+  id: string;
+  status: "pending" | "approved" | "rejected";
+  submittedAt: Date;
+  reviewedAt: Date | null;
+  rejectionReason: string | null;
+  place: { id: string; name: string; address: string | null; onMap: boolean };
+  criteria: { name: Translated; answer: Translated | null; details: Translated[]; notes: string | null; photoIds: string[] }[];
+};
+
+/**
+ * The person's own submissions, newest first (at most 50), with their own answers and photos.
+ * Only ever called with the signed-in person's id (account page, after getCurrentUser()).
+ * Never says who reviewed it (docs/decisions.md: who approved is never shown publicly).
+ */
+export async function listMySubmissions(userId: string): Promise<MySubmission[]> {
+  const db = getDb();
+  // Outside a batch: places.name is read next to other tables (see CLAUDE.md).
+  const rows = await db
+    .select({
+      id: submissions.id,
+      status: submissions.status,
+      submittedAt: submissions.submittedAt,
+      reviewedAt: submissions.reviewedAt,
+      rejectionReason: submissions.rejectionReason,
+      assessmentId: submissions.assessmentId,
+      placeId: places.id,
+      placeName: places.name,
+      placeAddress: places.address,
+      placeStatus: places.status,
+    })
+    .from(submissions)
+    .innerJoin(assessments, eq(assessments.id, submissions.assessmentId))
+    .innerJoin(places, eq(places.id, assessments.placeId))
+    .where(eq(submissions.submittedBy, userId))
+    .orderBy(desc(submissions.submittedAt))
+    .limit(50);
+  if (rows.length === 0) return [];
+
+  const assessmentIds = rows.map((r) => r.assessmentId);
+  // The submission's own results. An approved submission also holds criteria copied from the place's
+  // earlier assessment when it was approved; those aren't this person's answers, so they're left out.
+  const results = await db
+    .select({
+      id: criterionResults.id,
+      assessmentId: criterionResults.assessmentId,
+      createdAt: criterionResults.createdAt,
+      name: criteria.name,
+    })
+    .from(criterionResults)
+    .innerJoin(criteria, eq(criteria.id, criterionResults.criterionId))
+    .where(inArray(criterionResults.assessmentId, assessmentIds))
+    .orderBy(asc(criteria.displayOrder));
+  // Copies are saved by the approval itself, with the approval's time (review.ts, approveSubmission).
+  const decidedAt = new Map(rows.map((r) => [r.assessmentId, r.reviewedAt?.getTime() ?? null]));
+  const own = results.filter((r) => r.createdAt.getTime() !== decidedAt.get(r.assessmentId));
+  const resultIds = own.map((r) => r.id);
+
+  const [answerRows, photoRows] = resultIds.length
+    ? await Promise.all([
+        db
+          .select({ resultId: answers.criterionResultId, value: answers.value, type: questions.type, isMain: questions.isMain, options: questions.options })
+          .from(answers)
+          .innerJoin(questions, eq(questions.id, answers.questionId))
+          .where(inArray(answers.criterionResultId, resultIds)),
+        db
+          .select({ id: photos.id, resultId: photos.criterionResultId })
+          .from(photos)
+          .where(inArray(photos.criterionResultId, resultIds))
+          .orderBy(asc(photos.position)),
+      ])
+    : [[], []];
+
+  const label = (options: { code: string; label: Translated }[] | null, code: string): Translated =>
+    options?.find((o) => o.code === code)?.label ?? { ro: code, en: code };
+
+  return rows.map((r) => ({
+    id: r.id,
+    status: r.status,
+    submittedAt: r.submittedAt,
+    reviewedAt: r.reviewedAt,
+    rejectionReason: r.status === "rejected" ? r.rejectionReason : null,
+    place: { id: r.placeId, name: r.placeName, address: r.placeAddress, onMap: r.placeStatus === "active" },
+    criteria: own
+      .filter((c) => c.assessmentId === r.assessmentId)
+      .map((c) => {
+        const mine = answerRows.filter((a) => a.resultId === c.id);
+        const main = mine.find((a) => a.isMain);
+        const details = mine.find((a) => a.type === "checkboxes");
+        const notes = mine.find((a) => a.type === "text");
+        return {
+          name: c.name,
+          answer: main ? label(main.options, String(main.value)) : null,
+          details: details && Array.isArray(details.value) ? details.value.map((code) => label(details.options, code)) : [],
+          notes: notes ? String(notes.value) : null,
+          photoIds: photoRows.filter((p) => p.resultId === c.id).map((p) => p.id),
+        };
+      }),
+  }));
 }
 
 /** Splits rows so each INSERT stays under D1's limit of 100 values per statement. */

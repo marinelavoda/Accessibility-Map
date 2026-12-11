@@ -12,7 +12,8 @@ import { useT } from "@/components/lang-provider";
 import { LEVEL_COLOR } from "@/lib/level-style";
 import type { SearchResult } from "@/server/public-places";
 
-export function PlaceSearch() {
+/** target "map" (default): picking a place opens it on the map. "assess": opens its assessment form. */
+export function PlaceSearch({ target = "map" }: { target?: "map" | "assess" } = {}) {
   const t = useT();
   const router = useRouter();
   const listId = useId();
@@ -48,7 +49,7 @@ export function PlaceSearch() {
     justChose.current = true;
     lastRequest.current++; // drop any answer still on its way
     setText(place.name);
-    router.push(`/?place=${place.id}`, { scroll: false });
+    router.push(target === "assess" ? `/places/${place.id}/assess` : `/?place=${place.id}`, { scroll: target === "assess" });
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {

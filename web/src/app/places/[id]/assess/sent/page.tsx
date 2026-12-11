@@ -35,7 +35,10 @@ export default async function SentPage({ params }: PageProps<"/places/[id]/asses
             {t("Back to the place")}
           </Link>
           <Link href="/account" className="underline">
-            {t("My account")}
+            {t("See my assessments")}
+          </Link>
+          <Link href="/assess" className="underline">
+            {t("Assess another place")}
           </Link>
         </div>
       </main>
