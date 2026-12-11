@@ -111,6 +111,16 @@ Add new decisions at the top of the relevant section with a date.
   link), sessions and verifications are deleted, in one batch with a `change_log` row that records only that the
   account was deleted (not the old name or email). All submissions stay. **The last admin can't delete their
   account** (checked again inside the batch). Email verification and password reset wait for an email service.
+- **Sign-up fields (2026-12-11):** first name, last name, username, email, password. Two name fields rather than
+  one, so the data is uniform (people don't wonder whether to write one name or both); `users.name` stays
+  "First Last" for the dashboard. **Username:** 3–20 characters, `a–z 0–9 . _`, starting with a letter or digit,
+  unique ignoring capitals (stored lower case, shown as typed), reserved names refused (admin, motivatie, …).
+  Added now because it may be **shown publicly later** (e.g. contributor counts or a leaderboard: gamification,
+  not yet decided); the form says so, and that it needn't be a real name. Until that decision, it's shown only
+  on "My account" and the submitter's name stays internal. **Sign in with email or username** (one box: an "@"
+  means email). Usernames can't be changed for now. Accounts without these fields (older ones, Google sign-ins)
+  get "Complete your profile" (`/account/complete`) before they can assess. Deleting an account wipes all three.
+  Built with Better Auth's username plugin (part of better-auth, no new dependency).
 - **After sign-in (2026-12-10):** back to the page that asked (`?next=`, only pages on this site), otherwise staff
   to the dashboard and users to the map. The map's header shows "Sign in", or "My account" (+ "Staff dashboard"
   for staff).
@@ -221,6 +231,7 @@ Add new decisions at the top of the relevant section with a date.
 
 ## Open questions
 
+- [ ] Usernames shown publicly (gamification: contributor counts, leaderboard)? Decide with MOTIVAȚIE; needs a privacy note.
 - [ ] Photos optional (2026-12-11): do MOTIVAȚIE reviewers accept answers without photos, or want at least one per submission?
 
 - [ ] MOTIVAȚIE: does their spreadsheet contain every answer or only levels? (affects migration)

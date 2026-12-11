@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { nameProblem, NAME_MAX, usernameProblem, USERNAME_MAX } from "@/lib/username";
 import { useT } from "./lang-provider";
 import { LangToggle } from "./lang-toggle";
 
@@ -25,23 +26,56 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The username check while signing up: null = not checked yet. */
+  const [usernameNote, setUsernameNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Signing up: tell the person right away if the username breaks a rule or is taken.
+  async function checkUsername(value: string) {
+    if (!value.trim()) return setUsernameNote(null);
+    const problem = usernameProblem(value);
+    if (problem) return setUsernameNote({ ok: false, text: t(problem) });
+    const { data } = await authClient.isUsernameAvailable({ username: value.trim() });
+    setUsernameNote(
+      data?.available === false ? { ok: false, text: t("This username is already taken. Choose another one.") } : { ok: true, text: t("Available.") },
+    );
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email"));
     const password = String(form.get("password"));
 
-    setBusy(true);
     setError(null);
-    const { error } =
-      mode === "sign-in"
-        ? await authClient.signIn.email({ email, password })
-        : await authClient.signUp.email({ email, password, name: String(form.get("name")) });
+    let result: { error: { message?: string } | null };
+    if (mode === "sign-in") {
+      // One box for both: an "@" means it's an email, otherwise a username.
+      const login = String(form.get("login")).trim();
+      setBusy(true);
+      result = login.includes("@")
+        ? await authClient.signIn.email({ email: login, password })
+        : await authClient.signIn.username({ username: login, password });
+    } else {
+      const firstName = String(form.get("firstName"));
+      const lastName = String(form.get("lastName"));
+      const username = String(form.get("username"));
+      const problem = nameProblem(firstName) ?? nameProblem(lastName) ?? usernameProblem(username);
+      if (problem) return setError(t(problem));
+      setBusy(true);
+      // `name` is filled on the server as "First Last" (src/server/auth.ts).
+      result = await authClient.signUp.email({
+        email: String(form.get("email")),
+        password,
+        name: `${firstName} ${lastName}`,
+        firstName,
+        lastName,
+        username: username.trim(),
+        displayUsername: username.trim(),
+      });
+    }
     setBusy(false);
 
-    if (error) {
-      setError(error.message ?? t("Something went wrong. Please try again."));
+    if (result.error) {
+      setError(result.error.message ? t(result.error.message) : t("Something went wrong. Please try again."));
       return;
     }
     // The page re-runs on the server, sees the session and redirects (map, dashboard or ?next=).
@@ -66,16 +100,51 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={onSubmit} className="space-y-4">
-          {isSignUp && (
+          {isSignUp ? (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="firstName">{t("First name")}</Label>
+                  <Input id="firstName" name="firstName" autoComplete="given-name" maxLength={NAME_MAX} required />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lastName">{t("Last name")}</Label>
+                  <Input id="lastName" name="lastName" autoComplete="family-name" maxLength={NAME_MAX} required />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="username">{t("Username")}</Label>
+                <Input
+                  id="username"
+                  name="username"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={USERNAME_MAX}
+                  aria-describedby="username-hint username-note"
+                  aria-invalid={usernameNote?.ok === false}
+                  onBlur={(e) => checkUsername(e.target.value)}
+                  onChange={() => setUsernameNote(null)}
+                  required
+                />
+                <p id="username-hint" className="text-sm text-muted-foreground">
+                  {t("3–20 characters: letters, digits, “.” or “_”. It may be shown publicly in the future, so it doesn't have to be your real name.")}
+                </p>
+                <p id="username-note" aria-live="polite" className={`text-sm ${usernameNote?.ok ? "text-green-700" : "text-red-700"}`}>
+                  {usernameNote?.text}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">{t("Email")}</Label>
+                <Input id="email" name="email" type="email" autoComplete="email" required />
+              </div>
+            </>
+          ) : (
             <div className="space-y-2">
-              <Label htmlFor="name">{t("Name")}</Label>
-              <Input id="name" name="name" autoComplete="name" required />
+              <Label htmlFor="login">{t("Email or username")}</Label>
+              <Input id="login" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
             </div>
           )}
-          <div className="space-y-2">
-            <Label htmlFor="email">{t("Email")}</Label>
-            <Input id="email" name="email" type="email" autoComplete="email" required />
-          </div>
           <div className="space-y-2">
             <Label htmlFor="password">{t("Password")}</Label>
             <Input

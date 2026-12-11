@@ -1,5 +1,5 @@
 // Gives three sample users a password, so you can sign in locally as each role:
-//   admin@example.com (admin), reviewer@example.com (reviewer), ana@example.com (user)
+//   admin@example.com (admin), reviewer@example.com (reviewer), ana@example.com and ion@example.com (user)
 // All three use DEV_PASSWORD below.
 //
 // LOCAL ONLY. `npm run db:seed:local` loads the output into the local database.
@@ -10,7 +10,8 @@ import { writeFileSync } from "node:fs";
 import { hashPassword } from "../src/server/password.ts";
 
 const DEV_PASSWORD = "sample-password-123";
-const ACCOUNTS = ["u_admin", "u_reviewer", "u_ana"];
+// u_ion has no username yet, to try "Complete your profile".
+const ACCOUNTS = ["u_admin", "u_reviewer", "u_ana", "u_ion"];
 
 const now = Date.now();
 const lines = [

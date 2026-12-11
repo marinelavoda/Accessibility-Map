@@ -8,7 +8,7 @@ import { LangToggle } from "@/components/lang-toggle";
 import { signInLink } from "@/lib/after-sign-in";
 import { getT } from "@/server/lang";
 import { getPublicPlace } from "@/server/public-places";
-import { getCurrentUser } from "@/server/require-role";
+import { getCurrentUser, profileIsComplete } from "@/server/require-role";
 import { currentResults, loadActiveQuestionnaire, MAX_PENDING_PER_PERSON, pendingCounts } from "@/server/submissions";
 import { AssessForm, type AssessCriterion } from "./assess-form";
 
@@ -21,6 +21,7 @@ export default async function AssessPage({ params }: PageProps<"/places/[id]/ass
   // The server action that saves calls requireRole("user") itself.
   const user = await getCurrentUser();
   if (!user) redirect(signInLink(`/places/${id}/assess`));
+  if (!profileIsComplete(user)) redirect(`/account/complete?next=${encodeURIComponent(`/places/${id}/assess`)}`);
   const t = await getT();
 
   const place = await getPublicPlace(id); // active places only

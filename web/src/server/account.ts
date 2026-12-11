@@ -50,6 +50,10 @@ export async function deleteOwnAccount(user: CurrentUser): Promise<void> {
           email: `deleted-${user.id}@deleted.invalid`, // unique and can never receive mail
           emailVerified: false,
           image: null,
+          firstName: null,
+          lastName: null,
+          username: null, // frees the username; nothing public points to it
+          displayUsername: null,
           role: "user", // a deleted account never counts as staff
           deletedAt: now,
           updatedAt: now,

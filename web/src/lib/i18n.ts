@@ -553,6 +553,32 @@ const RO: Record<string, string> = {
   "See my assessments": "Vezi evaluările mele",
   "Assess another place": "Evaluează alt loc",
 
+  // --- Sign-up fields, usernames, complete your profile ---
+  "First name": "Prenume",
+  "Last name": "Nume",
+  Username: "Nume de utilizator",
+  "Email or username": "Email sau nume de utilizator",
+  "3–20 characters: letters, digits, “.” or “_”. It may be shown publicly in the future, so it doesn't have to be your real name.":
+    "3–20 caractere: litere, cifre, „.” sau „_”. Poate fi afișat public în viitor, deci nu trebuie să fie numele real.",
+  "Available.": "Disponibil.",
+  "This can't be changed here.": "Acest lucru nu poate fi schimbat aici.",
+  "This username is already taken. Choose another one.": "Acest nume de utilizator este deja folosit. Alegeți altul.",
+  "Username is already taken. Please try another.": "Acest nume de utilizator este deja folosit. Alegeți altul.",
+  "Invalid username or password": "Nume de utilizator sau parolă greșită",
+  "Invalid email or password": "Email sau parolă greșită",
+  "The username must be 3 to 20 characters long.": "Numele de utilizator trebuie să aibă între 3 și 20 de caractere.",
+  "The username can only contain letters without diacritics, digits, “.” and “_”, and must start with a letter or digit.":
+    "Numele de utilizator poate conține doar litere fără diacritice, cifre, „.” și „_” și trebuie să înceapă cu o literă sau o cifră.",
+  "This username isn't available. Choose another one.": "Acest nume de utilizator nu este disponibil. Alegeți altul.",
+  "Write your first and last name.": "Scrieți prenumele și numele.",
+  "A name can be at most 50 characters.": "Un nume poate avea cel mult 50 de caractere.",
+  "Complete your profile": "Completează profilul",
+  "Before you assess places, please add your first and last name and choose a username.":
+    "Înainte de a evalua locuri, vă rugăm să adăugați prenumele și numele și să alegeți un nume de utilizator.",
+  "Complete your profile first (first name, last name, username).": "Completați mai întâi profilul (prenume, nume, nume de utilizator).",
+  "Complete your profile (first name, last name, username) to assess places.":
+    "Completați profilul (prenume, nume, nume de utilizator) pentru a putea evalua locuri.",
+
   // --- Public website: account ---
   "← Back to the map": "← Înapoi la hartă",
   "My account": "Contul meu",

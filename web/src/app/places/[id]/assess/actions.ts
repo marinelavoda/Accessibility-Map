@@ -6,7 +6,7 @@
 import { redirect } from "next/navigation";
 import type { Correction } from "@/server/approval-plan";
 import { getT } from "@/server/lang";
-import { requireRole } from "@/server/require-role";
+import { profileIsComplete, requireRole } from "@/server/require-role";
 import { submitAssessment, SubmissionError } from "@/server/submissions";
 
 export type SendState = { error: string } | null;
@@ -14,6 +14,7 @@ export type SendState = { error: string } | null;
 export async function sendAssessment(_previous: SendState, form: FormData): Promise<SendState> {
   const user = await requireRole("user");
   const t = await getT();
+  if (!profileIsComplete(user)) return { error: t("Complete your profile first (first name, last name, username).") };
   const placeId = String(form.get("placeId") ?? "");
 
   let answers: Record<string, Correction>;

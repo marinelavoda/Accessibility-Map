@@ -96,6 +96,14 @@ export const users = sqliteTable(
     emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
     image: text("image"),
     // --- added by us ---
+    // First/last name and username (2026-12-11). Empty for accounts made before, or through Google,
+    // until the person fills them in on "Complete your profile". `name` stays "First Last".
+    firstName: text("first_name"),
+    lastName: text("last_name"),
+    /** Lower case, unique (the Better Auth username plugin); may be shown publicly one day. */
+    username: text("username").unique(),
+    /** The username as the person typed it (capitals kept), for display. */
+    displayUsername: text("display_username"),
     role: text("role", { enum: ROLES }).notNull().default("user"),
     /** Set when the person deletes their account: name and email are wiped,
      *  the row stays so their approved contributions keep a valid link. */

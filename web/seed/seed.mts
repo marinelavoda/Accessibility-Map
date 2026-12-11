@@ -191,10 +191,11 @@ const catId = (code: CategoryCode) => `cat_${code}`;
 // Users (invented; no passwords, since Better Auth isn't set up yet)
 // ---------------------------------------------------------------------------
 
+// Ion has no username on purpose: signing in as him shows "Complete your profile".
 const USERS = [
-  { id: "u_admin", name: "Admin (sample)", email: "admin@example.com", role: "admin" },
-  { id: "u_reviewer", name: "Reviewer (sample)", email: "reviewer@example.com", role: "reviewer" },
-  { id: "u_ana", name: "Ana (sample)", email: "ana@example.com", role: "user" },
+  { id: "u_admin", name: "Admin (sample)", first_name: "Admin", last_name: "(sample)", username: "admin.sample", display_username: "admin.sample", email: "admin@example.com", role: "admin" },
+  { id: "u_reviewer", name: "Reviewer (sample)", first_name: "Reviewer", last_name: "(sample)", username: "reviewer.sample", display_username: "reviewer.sample", email: "reviewer@example.com", role: "reviewer" },
+  { id: "u_ana", name: "Ana (sample)", first_name: "Ana", last_name: "(sample)", username: "ana", display_username: "Ana", email: "ana@example.com", role: "user" },
   { id: "u_ion", name: "Ion (sample)", email: "ion@example.com", role: "user" },
 ] as const;
 type UserId = (typeof USERS)[number]["id"];

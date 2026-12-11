@@ -20,9 +20,9 @@ DELETE FROM verifications;
 DELETE FROM users;
 
 -- Users
-INSERT INTO users ("id", "name", "email", "role", "email_verified", "created_at", "updated_at") VALUES ('u_admin', 'Admin (sample)', 'admin@example.com', 'admin', 1, 1772323200000, 1772323200000);
-INSERT INTO users ("id", "name", "email", "role", "email_verified", "created_at", "updated_at") VALUES ('u_reviewer', 'Reviewer (sample)', 'reviewer@example.com', 'reviewer', 1, 1772323200000, 1772323200000);
-INSERT INTO users ("id", "name", "email", "role", "email_verified", "created_at", "updated_at") VALUES ('u_ana', 'Ana (sample)', 'ana@example.com', 'user', 1, 1772323200000, 1772323200000);
+INSERT INTO users ("id", "name", "first_name", "last_name", "username", "display_username", "email", "role", "email_verified", "created_at", "updated_at") VALUES ('u_admin', 'Admin (sample)', 'Admin', '(sample)', 'admin.sample', 'admin.sample', 'admin@example.com', 'admin', 1, 1772323200000, 1772323200000);
+INSERT INTO users ("id", "name", "first_name", "last_name", "username", "display_username", "email", "role", "email_verified", "created_at", "updated_at") VALUES ('u_reviewer', 'Reviewer (sample)', 'Reviewer', '(sample)', 'reviewer.sample', 'reviewer.sample', 'reviewer@example.com', 'reviewer', 1, 1772323200000, 1772323200000);
+INSERT INTO users ("id", "name", "first_name", "last_name", "username", "display_username", "email", "role", "email_verified", "created_at", "updated_at") VALUES ('u_ana', 'Ana (sample)', 'Ana', '(sample)', 'ana', 'Ana', 'ana@example.com', 'user', 1, 1772323200000, 1772323200000);
 INSERT INTO users ("id", "name", "email", "role", "email_verified", "created_at", "updated_at") VALUES ('u_ion', 'Ion (sample)', 'ion@example.com', 'user', 1, 1772323200000, 1772323200000);
 
 -- Categories

@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { LangToggle } from "@/components/lang-toggle";
 import { signInLink } from "@/lib/after-sign-in";
 import { getT } from "@/server/lang";
-import { getCurrentUser } from "@/server/require-role";
+import { getCurrentUser, profileIsComplete } from "@/server/require-role";
 import { FindPlace } from "./find-place";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,7 @@ export default async function AssessStartPage() {
   // Sign in first, then come back here (the form itself also checks, and its action calls requireRole).
   const user = await getCurrentUser();
   if (!user) redirect(signInLink("/assess"));
+  if (!profileIsComplete(user)) redirect(`/account/complete?next=${encodeURIComponent("/assess")}`);
   const t = await getT();
 
   return (

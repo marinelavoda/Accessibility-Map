@@ -148,6 +148,11 @@ with `npx wrangler secret put BETTER_AUTH_SECRET` (and `GOOGLE_CLIENT_ID` / `GOO
   `src/server/submission-plan.ts` (tested in `test/submission.test.mts`). It only creates a pending submission;
   the review page approves it like any other. The way in from the map is `src/app/assess/` ("Places near me" via
   `placesNear` in `src/app/actions.ts`, or search); a person's own list is `listMySubmissions` (account page).
+- Sign-up asks first name, last name, username (rules in `src/lib/username.ts`, shared with the browser). Better
+  Auth's username plugin stores it (`users.username` lower case, `display_username` as typed) and adds
+  `/api/auth/sign-in/username`. The `before` hook in `src/server/auth.ts` re-checks sign-up fields and blocks
+  changing them through `/api/auth/update-user`. Accounts missing them go to `/account/complete` (`src/server/profile.ts`)
+  before assessing (`profileIsComplete`). Local sample: ion@example.com has no username, to try that page.
 - Photos: R2 bucket bound as `PHOTOS` (`getCloudflareContext().env.PHOTOS`; simulated locally by `npm run dev`).
   Rules in `src/lib/photo-rules.ts` (shared with the browser), saving in `src/server/submissions.ts`, viewing only
   through `src/app/photos/[id]/route.ts` (checks access per photo). Server actions accept up to 40 MB

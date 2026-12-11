@@ -44,6 +44,9 @@ ok("suggestion", "insert into score_suggestions values ('ss1','s1','rules',NULL,
 
 print("\nBroken data")
 refused("role 'superadmin'", "insert into users (id,name,email,role,created_at,updated_at) values ('u9','X','x@x','superadmin',?,?)", T, T)
+ok("username set", "update users set username='ana' where id='u1'")
+ok("two accounts without a username", "insert into users (id,name,email,role,created_at,updated_at) values ('u7','Y','y@x.md','user',?,?)", T, T)
+refused("same username twice", "update users set username='ana' where id='r1'")
 refused("same email twice", "insert into users (id,name,email,role,created_at,updated_at) values ('u8','X','ana@x.md','user',?,?)", T, T)
 refused("OSM place without OSM id", "insert into places (id,source,name,category_id,lat,lng,status,created_at,updated_at) values ('p9','osm','X','c1',47,28,'active',?,?)", T, T)
 refused("same OSM place twice", "insert into places (id,source,osm_type,osm_id,name,category_id,lat,lng,status,created_at,updated_at) values ('p8','osm','node',123,'X','c1',47,28,'active',?,?)", T, T)

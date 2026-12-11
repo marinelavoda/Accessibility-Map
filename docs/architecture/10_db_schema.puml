@@ -191,6 +191,10 @@ entity "users" as users <<people>> {
   * email_verified : boolean
   image : text
   .. added by us ..
+  first_name : text
+  last_name : text
+  username : text <<UQ>>  lower case
+  display_username : text  as typed
   * role : text  user | reviewer | admin
   deleted_at : timestamp  anonymized
   ..

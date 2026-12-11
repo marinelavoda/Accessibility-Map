@@ -4,7 +4,7 @@
 // It reads the role fresh from the database on every call (not from the cookie),
 // so a role change takes effect on the person's very next click.
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
@@ -12,7 +12,21 @@ import { users } from "@/db/schema";
 import { getAuth } from "./auth";
 import { hasRole, type Role } from "./roles";
 
-export type CurrentUser = { id: string; name: string; email: string; role: Role };
+export type CurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  /** Empty for accounts made before 2026-12-11 or through Google, until "Complete your profile". */
+  firstName: string | null;
+  lastName: string | null;
+  username: string | null;
+};
+
+/** True once first name, last name and username are filled in (needed before assessing). */
+export function profileIsComplete(user: CurrentUser): boolean {
+  return Boolean(user.firstName && user.lastName && user.username);
+}
 
 /** The signed-in person, or null for a visitor (or a deleted account). */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -20,12 +34,30 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!session) return null;
 
   const [user] = await getDb()
-    .select({ id: users.id, name: users.name, email: users.email, role: users.role, deletedAt: users.deletedAt })
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      deletedAt: users.deletedAt,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      // As typed (capitals kept) when known, else the stored lower-case one.
+      username: sql<string | null>`coalesce(${users.displayUsername}, ${users.username})`,
+    })
     .from(users)
     .where(eq(users.id, session.user.id));
   if (!user || user.deletedAt) return null;
 
-  return { id: user.id, name: user.name, email: user.email, role: user.role };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    username: user.username,
+  };
 }
 
 /**

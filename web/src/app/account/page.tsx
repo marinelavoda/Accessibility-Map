@@ -8,7 +8,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { signInLink } from "@/lib/after-sign-in";
 import { getT } from "@/server/lang";
-import { getCurrentUser } from "@/server/require-role";
+import { getCurrentUser, profileIsComplete } from "@/server/require-role";
 import { listMySubmissions } from "@/server/submissions";
 import { DeleteAccountForm } from "./delete-form";
 import { MyAssessments } from "./my-assessments";
@@ -39,10 +39,16 @@ export default async function AccountPage() {
           <CardHeader>
             <CardTitle className="text-xl">{t("My account")}</CardTitle>
             <CardDescription>
-              {user.name} · {user.email}
+              {user.name}
+              {user.username ? ` · @${user.username}` : ""} · {user.email}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-3 text-sm">
+            {!profileIsComplete(user) && (
+              <Link href="/account/complete" className="w-full rounded-lg bg-amber-50 p-3 text-amber-900 underline">
+                {t("Complete your profile (first name, last name, username) to assess places.")}
+              </Link>
+            )}
             {user.role !== "user" && (
               <Link href="/dashboard" className="underline">
                 {t("Staff dashboard")} ({t(user.role)})

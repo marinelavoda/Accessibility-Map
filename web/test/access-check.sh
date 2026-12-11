@@ -103,10 +103,15 @@ check "edit a place opens" "200" "$(visit admin@example.com /dashboard/places/p_
 check "edit accessibility opens" "200" "$(visit admin@example.com /dashboard/places/p_primaria/assessment)"
 check "edit accessibility of an unknown place is 404" "404" "$(status admin@example.com /dashboard/places/nope/assessment)"
 
+echo "Sign-up without first name, last name and username"
+EMAIL0="nameless-$RANDOM@example.com"
+check "is refused" "400" "$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: $BASE" -H "Content-Type: application/json" \
+  -d "{\"name\":\"X\",\"email\":\"$EMAIL0\",\"password\":\"$PASSWORD\"}" "$BASE/api/auth/sign-up/email")"
+
 echo "New sign-up that asks to be admin"
 EMAIL="newcomer-$RANDOM@example.com"
 curl -s -o /dev/null -c "$JAR_DIR/$EMAIL" -H "Origin: $BASE" -H "Content-Type: application/json" \
-  -d "{\"name\":\"Newcomer\",\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"role\":\"admin\"}" "$BASE/api/auth/sign-up/email"
+  -d "{\"name\":\"Newcomer\",\"firstName\":\"New\",\"lastName\":\"Comer\",\"username\":\"newcomer$RANDOM\",\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"role\":\"admin\"}" "$BASE/api/auth/sign-up/email"
 check "still gets no dashboard (role stays 'user')" "/no-access" "$(visit "$EMAIL" /dashboard)"
 
 rm -rf "$JAR_DIR"
