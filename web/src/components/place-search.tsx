@@ -72,7 +72,7 @@ export function PlaceSearch({ target = "map" }: { target?: "map" | "assess" } = 
   const optionId = (i: number) => `${listId}-${i}`;
 
   return (
-    <div className="relative w-full max-w-sm">
+    <div className={`relative w-full ${target === "map" ? "max-w-sm" : ""}`}>
       <input
         type="search"
         role="combobox"
