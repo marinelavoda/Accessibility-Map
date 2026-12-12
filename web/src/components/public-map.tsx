@@ -13,7 +13,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent, Popup } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapMouseEvent, Popup } from "maplibre-gl";
 import { placeForMapIcon } from "@/app/actions";
 import { useT } from "@/components/lang-provider";
 import { LEVEL_COLOR } from "@/lib/level-style";
@@ -86,14 +86,37 @@ export function PublicMap({ places, selected }: Props) {
           paint: { "circle-radius": 16, "circle-color": "rgba(17,24,39,0.15)", "circle-stroke-width": 3, "circle-stroke-color": "#111827" },
         });
 
-        m.addSource("places", { type: "geojson", data: toGeoJson(places), cluster: true, clusterRadius: 40, clusterMaxZoom: 15 });
-        // Clusters: a dark circle with the number of places inside.
+        // Each cluster also counts its places per level (clusterProperties), to colour it by the majority.
+        m.addSource("places", {
+          type: "geojson",
+          data: toGeoJson(places),
+          cluster: true,
+          clusterRadius: 40,
+          clusterMaxZoom: 15,
+          clusterProperties: {
+            accessible: ["+", ["case", ["==", ["get", "level"], "accessible"], 1, 0]],
+            partial: ["+", ["case", ["==", ["get", "level"], "partial"], 1, 0]],
+            inaccessible: ["+", ["case", ["==", ["get", "level"], "inaccessible"], 1, 0]],
+          },
+        });
+        // Clusters: a circle with the number of places inside, in the colour of the level most of them have.
+        // Green or red only with a clear majority; a tie (or mostly partial) is amber, "mixed".
+        const a: ExpressionSpecification = ["get", "accessible"];
+        const p: ExpressionSpecification = ["get", "partial"];
+        const i: ExpressionSpecification = ["get", "inaccessible"];
         m.addLayer({
           id: "clusters",
           type: "circle",
           source: "places",
           filter: ["has", "point_count"],
-          paint: { "circle-color": "#1f2937", "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff" },
+          paint: {
+            "circle-color": [
+              "case",
+              ["all", [">", a, p], [">", a, i]], LEVEL_COLOR.accessible,
+              ["all", [">", i, p], [">", i, a]], LEVEL_COLOR.inaccessible,
+              LEVEL_COLOR.partial,
+            ],
+            "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff" },
         });
         m.addLayer({
           id: "cluster-count",
