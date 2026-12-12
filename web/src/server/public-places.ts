@@ -50,6 +50,14 @@ export type PublicPlace = {
 };
 
 /** Every active place with a published level: the map's coloured markers. */
+/** True while made-up demo ratings are on the map (scripts/demo-data.mts), so the map can say so. */
+export async function hasDemoData(): Promise<boolean> {
+  const rows = await getDb().all<{ x: number }>(
+    sql`SELECT 1 AS x FROM assessments WHERE substr(id, 1, 5) = 'demo_' AND is_current = 1 LIMIT 1`,
+  );
+  return rows.length > 0;
+}
+
 export async function listMapPlaces(): Promise<MapPlace[]> {
   const rows = await getDb()
     .select({ id: places.id, name: places.name, lat: places.lat, lng: places.lng, level: places.publishedLevel })

@@ -18,6 +18,7 @@
     "db:check": "python3 test/check_rules.py",
     "make-admin": "node scripts/make-admin.mts",
     "osm:import": "node scripts/osm-import.mts",
+    "demo:data": "node scripts/demo-data.mts",
     "test": "node --test test/*.test.mts"
   },
   "dependencies": {

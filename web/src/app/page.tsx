@@ -8,7 +8,7 @@ import { PlaceSearch } from "@/components/place-search";
 import { PublicMap } from "@/components/public-map";
 import { signInLink } from "@/lib/after-sign-in";
 import { LEVEL_COLOR, LEVEL_LABEL, type Level } from "@/lib/level-style";
-import { getPublicPlace, listMapPlaces } from "@/server/public-places";
+import { getPublicPlace, hasDemoData, listMapPlaces } from "@/server/public-places";
 import { getT } from "@/server/lang";
 import { getCurrentUser } from "@/server/require-role";
 
@@ -18,7 +18,12 @@ export const dynamic = "force-dynamic";
 export default async function Home({ searchParams }: { searchParams: Promise<{ place?: string }> }) {
   const t = await getT();
   const { place: placeId } = await searchParams;
-  const [places, place, user] = await Promise.all([listMapPlaces(), placeId ? getPublicPlace(placeId) : null, getCurrentUser()]);
+  const [places, place, user, demo] = await Promise.all([
+    listMapPlaces(),
+    placeId ? getPublicPlace(placeId) : null,
+    getCurrentUser(),
+    hasDemoData(),
+  ]);
 
   return (
     <div className="flex h-dvh flex-col font-sans">
@@ -50,6 +55,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           )}
         </nav>
       </header>
+      {demo && (
+        <p role="note" className="z-10 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-sm text-amber-900">
+          {t("Demo data: the ratings on this map are made up, for demonstration only. MOTIVAȚIE's real data will replace them.")}
+        </p>
+      )}
 
       <main className="relative flex-1">
         <PublicMap places={places} selected={place ? { id: place.id, lat: place.lat, lng: place.lng } : null} />

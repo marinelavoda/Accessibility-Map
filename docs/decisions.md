@@ -231,6 +231,7 @@ Add new decisions at the top of the relevant section with a date.
 
 ## Open questions
 
+- [ ] Demo data (2026-12-12): made-up ratings (`npm run demo:data`) used for the capstone demo/video while MOTIVAȚIE's data is pending; the map shows a banner. Remove with `--remove` before real use.
 - [ ] Usernames shown publicly (gamification: contributor counts, leaderboard)? Decide with MOTIVAȚIE; needs a privacy note.
 - [ ] Photos optional (2026-12-11): do MOTIVAȚIE reviewers accept answers without photos, or want at least one per submission?
 

@@ -92,6 +92,9 @@ Run these from `web/`. Node is installed with fnm: if `node`/`npm` isn't found, 
 - `npm run db:check` — verify database constraints against the migrations (Python 3)
 - `npm test` — unit tests (roles, passwords, CSV export, change descriptions, scoring rules, approval plan,
   place form checks, places list filters, overview limits, translations, OpenStreetMap import, assessment submissions)
+- `npm run demo:data [-- --remove] [--remote]` — add (or remove) ~150 MADE-UP ratings on real places so the map has
+  something to show before MOTIVAȚIE's data arrives. Ids start with `demo_`; the map shows a "demo data" banner
+  while any exist. Never leave them on the live site once real data is in.
 - `bash test/access-check.sh` — signs in as each sample role and checks which dashboard pages
   open (needs `npm run dev` running and the local sample data; local only)
 - `npm run make-admin -- <email> [--remote]` — make an existing account admin (first admin only)

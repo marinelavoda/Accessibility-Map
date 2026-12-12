@@ -517,6 +517,8 @@ const RO: Record<string, string> = {
   "You can assess the whole place or only part of it, for example only the entrance. Photos are optional, but they help us check your answers faster.":
     "Puteți evalua tot locul sau doar o parte, de exemplu doar intrarea. Fotografiile sunt opționale, dar ne ajută să verificăm mai repede răspunsurile.",
   "No photos": "Fără fotografii",
+  "Demo data: the ratings on this map are made up, for demonstration only. MOTIVAȚIE's real data will replace them.":
+    "Date demonstrative: evaluările de pe hartă sunt inventate, doar pentru prezentare. Vor fi înlocuite cu datele reale ale MOTIVAȚIE.",
   "Photo {n} for {name}": "Fotografia {n} pentru {name}",
   "Remove photo {n} for {name}": "Șterge fotografia {n} pentru {name}",
   "Preparing photo…": "Se pregătește fotografia…",
