@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatTimeAgo, isWithinMinutes } from "@/lib/format";
+import { STATUS_FILTERS } from "@/lib/place-filters";
 import { LEVEL_LABELS, type AnswerMap, type Suggestion } from "@/lib/scoring";
 import { getT } from "@/server/lang";
 import { requireRole } from "@/server/require-role";
@@ -118,7 +119,7 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
         <p className="text-muted-foreground">
           {label(data.category)}
           {place.address ? ` · ${place.address}` : ""}
-          {place.status !== "active" && ` · ${place.status}`}
+          {place.status !== "active" && ` · ${t(STATUS_FILTERS[place.status])}`}
         </p>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant={submission.kind === "update" ? "secondary" : "default"}>

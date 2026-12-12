@@ -14,6 +14,7 @@ import { useT } from "@/components/lang-provider";
 import { PhotoThumbs } from "@/components/photo-thumbs";
 import {
   LEVEL_LABELS,
+  RESULT_LABELS,
   LEVELS,
   levelFromMainAnswer,
   SUGGESTION_LABELS,
@@ -117,7 +118,7 @@ export function ReviewForm({
                 <div className="font-medium">{t("Published now")}</div>
                 {c.current ? (
                   <>
-                    <div>{c.current.main ? optionLabel(c.mainOptions, c.current.main) : t("Level only: {level}", { level: c.current.level })}</div>
+                    <div>{c.current.main ? optionLabel(c.mainOptions, c.current.main) : t("Level only: {level}", { level: t(RESULT_LABELS[c.current.level as keyof typeof RESULT_LABELS] ?? c.current.level) })}</div>
                     {c.current.details.length > 0 && c.details && (
                       <div className="text-muted-foreground">{c.current.details.map((d) => optionLabel(c.details!.options, d)).join(", ")}</div>
                     )}

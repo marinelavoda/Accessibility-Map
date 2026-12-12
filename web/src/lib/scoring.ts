@@ -125,3 +125,6 @@ export const LEVEL_LABELS: Record<Level, string> = {
   partial: "Partially accessible",
   inaccessible: "Inaccessible",
 };
+
+/** Labels for a single criterion's level, which can also be "doesn't apply here". */
+export const RESULT_LABELS: Record<ResultLevel, string> = { ...LEVEL_LABELS, not_applicable: "Not applicable" };

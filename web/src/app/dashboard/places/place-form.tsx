@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { useT } from "@/components/lang-provider";
+import { STATUS_FILTERS } from "@/lib/place-filters";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -220,7 +221,7 @@ export function PlaceForm({ categories, initial, edit }: Props) {
                       {p.name}
                     </Link>
                     {p.address ? `, ${p.address}` : ""}
-                    {p.status !== "active" ? ` (${p.status})` : ""}
+                    {p.status !== "active" ? ` (${t(STATUS_FILTERS[p.status as keyof typeof STATUS_FILTERS] ?? p.status)})` : ""}
                   </li>
                 ))}
               </ul>
